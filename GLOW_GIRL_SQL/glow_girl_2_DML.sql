@@ -1,13 +1,13 @@
 -- =====================================================================
--- DML - LENGUAJE DE MANIPULACIÓN DE DATOS (CON CRUD COMPLETO)
--- MODELO RELACIONAL GLOW GIRL
+-- DML - LENGUAJE DE MANIPULACIÓN DE DATOS (CRUD + CONSULTAS + SEGURIDAD)
+-- NUEVO MODELO RELACIONAL GLOW GIRL
 -- =====================================================================
 
 USE glow_girl;
 
 
 -- ---------------------------------------------------------------------
--- A. INSERTAR DATOS DE PRUEBA (CRUD - C = CREATE)
+-- A. INSERTAR DATOS DE PRUEBA / SEED (CRUD - C = CREATE)
 -- ---------------------------------------------------------------------
 
 -- 1. Categoria
@@ -43,50 +43,50 @@ VALUES
 ('Maquillaje Social', 80000.00, 60, 'Maquillaje para eventos', 5, 7);
 
 
--- 4. Fotospe
-INSERT INTO Fotospe (fotos) VALUES
-('salon_luxury_1.jpg'),
-('salon_elite_1.jpg'),
-('salon_sensacion_1.jpg'),
-('salon_caribe_1.jpg'),
-('salon_encanto_1.jpg');
+-- 4. Peluqueria
+INSERT INTO Peluqueria (nombre) VALUES
+('Luxury Hair'),
+('Studio Elite'),
+('Sensacion Cali'),
+('Caribe Lash'),
+('Encanto Estetica');
 
 
--- 5. Peluqueria
-INSERT INTO Peluqueria
-(horapeluque, direccion, nombre, ciudad, Fotospeid_fotospe)
+-- 5. Sede
+INSERT INTO Sede
+(id_peluqueria, nombre_sede, direccion, ciudad, hora_apertura, hora_cierre, estado)
 VALUES
-('08:00-20:00', 'Calle 93 # 15-42', 'Luxury Hair', 'Bogota', 1),
-('09:00-19:00', 'Cra. 43A # 10-21', 'Studio Elite', 'Medellin', 2),
-('08:30-19:30', 'Calle 5 # 38-10', 'Sensacion Cali', 'Cali', 3),
-('09:00-18:00', 'Calle 72 # 54-21', 'Caribe Lash', 'Barranquilla', 4),
-('08:00-19:00', 'Cra. 7 # 22-14', 'Encanto Estetica', 'Pereira', 5);
+(1, 'Luxury Hair Norte', 'Calle 93 # 15-42', 'Bogota', '08:00:00', '20:00:00', 'Activa'),
+(2, 'Studio Elite Poblado', 'Cra. 43A # 10-21', 'Medellin', '09:00:00', '19:00:00', 'Activa'),
+(3, 'Sensacion Cali Centro', 'Calle 5 # 38-10', 'Cali', '08:30:00', '19:30:00', 'Activa'),
+(4, 'Caribe Lash Norte', 'Calle 72 # 54-21', 'Barranquilla', '09:00:00', '18:00:00', 'Activa'),
+(5, 'Encanto Estetica Centro', 'Cra. 7 # 22-14', 'Pereira', '08:00:00', '19:00:00', 'Activa');
 
 
--- 6. Solicitudafi
-INSERT INTO Solicitudafi (Solicitud) VALUES
-('Afiliacion Luxury Hair'),
-('Afiliacion Studio Elite'),
-('Afiliacion Sensacion Cali'),
-('Afiliacion Caribe Lash'),
-('Afiliacion Encanto Estetica');
+-- 6. Fotospe
+INSERT INTO Fotospe (fotos, id_sede) VALUES
+('salon_luxury_1.jpg', 1),
+('salon_elite_1.jpg', 2),
+('salon_sensacion_1.jpg', 3),
+('salon_caribe_1.jpg', 4),
+('salon_encanto_1.jpg', 5);
 
 
 -- 7. Trabajador
 INSERT INTO Trabajador
-(nom_tra, ape_tra, Peluqueriaid_peluqueria, estado, id_solicitud)
+(nom_tra, ape_tra, estado, id_sede)
 VALUES
-('Camila', 'Rojas Soto', 1, 'Activo', 1),
-('Andrea', 'Perez Gomez', 1, 'Activo', 1),
-('Julian', 'Mejia Marin', 2, 'Activo', 2),
-('Sofia', 'Castillo Ruiz', 3, 'Activo', 3),
-('Marcela', 'Henao Restrepo', 4, 'Activo', 4),
-('Diana', 'Torres Melo', 5, 'Activo', 5);
+('Camila', 'Rojas Soto', 'Activo', 1),
+('Andrea', 'Perez Gomez', 'Activo', 1),
+('Julian', 'Mejia Marin', 'Activo', 2),
+('Sofia', 'Castillo Ruiz', 'Activo', 3),
+('Marcela', 'Henao Restrepo', 'Activo', 4),
+('Diana', 'Torres Melo', 'Activo', 5);
 
 
 -- 8. Horario
 INSERT INTO Horario
-(dia_sem, hora_ini, horafin, estado, Trabajadorid_trab)
+(dia_sem, hora_ini, horafin, estado, id_trab)
 VALUES
 (2, '08:00:00', '17:00:00', 'Disponible', 1),
 (3, '09:00:00', '18:00:00', 'Disponible', 2),
@@ -95,58 +95,35 @@ VALUES
 (6, '08:00:00', '16:00:00', 'Disponible', 5);
 
 
--- 9. Trabajador_Servicio
-INSERT INTO Trabajador_Servicio
-(Trabajadorid_trab, Servicioid_servicio)
-VALUES
-(1, 1),
-(1, 2),
-(2, 1),
-(2, 7),
-(3, 3),
-(3, 4),
-(4, 5),
-(5, 6);
-
-
--- 10. Cliente
+-- 9. Cliente
 INSERT INTO Cliente
 (nom_clien, ape_clie, numdoc, tlf, correo, tipodoc)
 VALUES
-('Ana Maria', 'Gomez Ruiz', '1001001001',
- '3001112233', 'ana@correo.com', 'CC'),
-
-('Carlos', 'Perez Diaz', '1002002002',
- '3002223344', 'carlos@correo.com', 'CC'),
-
-('Luisa', 'Martinez Rios', '1003003003',
- '3023334455', 'luisa@correo.com', 'CC'),
-
-('Juan David', 'Restrepo', '1004004004',
- '3034445566', 'juan@correo.com', 'TI'),
-
-('Valentina', 'Herrera', '1005005005',
- '3045556677', 'val@correo.com', 'CE');
+('Ana Maria', 'Gomez Ruiz', '1001001001', '3001112233', 'ana@correo.com', 'CC'),
+('Carlos', 'Perez Diaz', '1002002002', '3002223344', 'carlos@correo.com', 'CC'),
+('Luisa', 'Martinez Rios', '1003003003', '3023334455', 'luisa@correo.com', 'CC'),
+('Juan David', 'Restrepo', '1004004004', '3034445566', 'juan@correo.com', 'TI'),
+('Valentina', 'Herrera', '1005005005', '3045556677', 'val@correo.com', 'CE');
 
 
--- 11. Reserva
+-- 10. Reserva
 INSERT INTO Reserva
-(fechor_cita, Estadocitaid_escita, Clienteid_cliente)
+(fecha, hora_inicio, hora_fin, Valor_total, estado, id_cliente, id_sede)
 VALUES
-('2026-11-25 10:00:00', 'Finalizada', 1),
-('2026-11-26 14:30:00', 'Confirmada', 2),
-('2026-11-27 09:00:00', 'Pendiente', 3),
-('2026-11-28 16:00:00', 'Cancelada', 4);
+('2026-11-25', '10:00:00', '10:50:00', 50000.00, 'Finalizada', 1, 1),
+('2026-11-26', '14:30:00', '15:30:00', 35000.00, 'Confirmada', 2, 2),
+('2026-11-27', '09:00:00', '10:30:00', 90000.00, 'Pendiente', 3, 3),
+('2026-11-28', '16:00:00', '19:00:00', 250000.00, 'Cancelada', 4, 1);
 
 
--- 12. Reserva_Servicio
+-- 11. Reserva_Servicio
 INSERT INTO Reserva_Servicio
-(Reservaid_reserva, Servicioid_servicio, id_trab, hora_inicio, hora_fin, valor, estado)
+(id_reserva, id_servicio, id_trab, valor_servicio, duracion, hora_ini, hora_fin)
 VALUES
-(1, 1, 1, '10:00:00', '10:50:00', '50000.00', 'Finalizada'),
-(2, 3, 3, '14:30:00', '15:30:00', '35000.00', 'Confirmada'),
-(3, 5, 4, '09:00:00', '10:30:00', '90000.00', 'Pendiente'),
-(4, 2, 1, '16:00:00', '19:00:00', '250000.00', 'Cancelada');
+(1, 1, 1, 50000.00, 50, '10:00:00', '10:50:00'),
+(2, 3, 3, 35000.00, 60, '14:30:00', '15:30:00'),
+(3, 5, 4, 90000.00, 90, '09:00:00', '10:30:00'),
+(4, 2, 1, 250000.00, 180, '16:00:00', '19:00:00');
 
 
 -- ---------------------------------------------------------------------
@@ -185,32 +162,35 @@ AND tipodoc IN ('CC', 'TI', 'CE');
 -- ---------------------------------------------------------------------
 
 -- 3. INNER JOIN MULTIPLE:
--- Reservas con cliente, peluqueria, servicio y trabajador
+-- Reservas con cliente, peluqueria, sede, servicio y trabajador
 SELECT
     r.id_reserva,
+    r.fecha,
     CONCAT(cl.nom_clien, ' ', cl.ape_clie) AS cliente,
     pe.nombre AS peluqueria,
-    pe.ciudad,
+    se.nombre_sede,
+    se.ciudad,
     s.servicio,
     CONCAT(t.nom_tra, ' ', t.ape_tra) AS trabajador,
-    rs.hora_inicio,
+    rs.hora_ini,
     rs.hora_fin,
-    r.Estadocitaid_escita AS estado_reserva
+    r.estado AS estado_reserva
 FROM Reserva r
 INNER JOIN Cliente cl
-    ON r.Clienteid_cliente = cl.id_cliente
-INNER JOIN Reserva_Servicio rs
-    ON r.id_reserva = rs.Reservaid_reserva
-INNER JOIN Servicio s
-    ON rs.Servicioid_servicio = s.id_servicio
-INNER JOIN Trabajador t
-    ON rs.id_trab = t.id_trab
+    ON r.id_cliente = cl.id_cliente
+INNER JOIN Sede se
+    ON r.id_sede = se.id_sede
 INNER JOIN Peluqueria pe
-    ON t.Peluqueriaid_peluqueria = pe.id_peluqueria;
+    ON se.id_peluqueria = pe.id_peluqueria
+INNER JOIN Reserva_Servicio rs
+    ON r.id_reserva = rs.id_reserva
+INNER JOIN Servicio s
+    ON rs.id_servicio = s.id_servicio
+INNER JOIN Trabajador t
+    ON rs.id_trab = t.id_trab;
 
 
 -- 4. LEFT JOIN + GROUP BY + COUNT + AVG + HAVING
--- Consultar servicios y precio promedio por categoria
 SELECT
     c.categoria,
     COUNT(s.id_servicio) AS total_servicios,
@@ -250,37 +230,23 @@ WHERE NOT EXISTS (
 -- D. CICLO CRUD COMPLETO EN VIVO (C -> R -> U -> D)
 -- ---------------------------------------------------------------------
 
--- C (Create): Registrar un cliente de prueba
 INSERT INTO Cliente
 (nom_clien, ape_clie, numdoc, tlf, correo, tipodoc)
 VALUES
-('Sofia', 'Cardona Mejia', '1009009009',
- '3109990000', 'sofia@correo.com', 'CC');
+('Sofia', 'Cardona Mejia', '1009009009', '3109990000', 'sofia@correo.com', 'CC');
 
--- R (Read): Consultar el cliente recien creado
-SELECT *
-FROM Cliente
-WHERE numdoc = '1009009009';
+SELECT * FROM Cliente WHERE numdoc = '1009009009';
 
--- U (Update): Actualizar telefono y correo del cliente
 UPDATE Cliente
 SET tlf = '3201234567',
     correo = 'sofia.c@correo.com'
 WHERE numdoc = '1009009009';
 
--- R (Read): Verificar la actualizacion
-SELECT *
-FROM Cliente
-WHERE numdoc = '1009009009';
+SELECT * FROM Cliente WHERE numdoc = '1009009009';
 
--- D (Delete): Eliminar el cliente de prueba
-DELETE FROM Cliente
-WHERE numdoc = '1009009009';
+DELETE FROM Cliente WHERE numdoc = '1009009009';
 
--- R (Read): Confirmar que ya fue eliminado
-SELECT *
-FROM Cliente
-WHERE numdoc = '1009009009';
+SELECT * FROM Cliente WHERE numdoc = '1009009009';
 
 
 -- ---------------------------------------------------------------------
@@ -294,64 +260,234 @@ SET estado = 'Ocupado'
 WHERE id_hor = 1;
 
 
--- 8. DELETE:
--- Eliminar primero el detalle y luego la reserva cancelada
+-- 8. DELETE: Eliminar primero el detalle y luego la reserva cancelada
 DELETE FROM Reserva_Servicio
-WHERE Reservaid_reserva = 4;
+WHERE id_reserva = 4;
 
 DELETE FROM Reserva
 WHERE id_reserva = 4
-AND Estadocitaid_escita = 'Cancelada';
+AND estado = 'Cancelada';
 
 
--- 9. TRANSACCION CON ROLLBACK:
--- Realizar un cambio y despues revertirlo
+-- 9. TRANSACCION CON ROLLBACK
 START TRANSACTION;
 
 UPDATE Horario
 SET estado = 'No disponible'
 WHERE id_hor = 2;
 
-SELECT id_hor, estado
-FROM Horario
-WHERE id_hor = 2;
+SELECT id_hor, estado FROM Horario WHERE id_hor = 2;
 
 ROLLBACK;
 
-SELECT id_hor, estado
-FROM Horario
-WHERE id_hor = 2;
+SELECT id_hor, estado FROM Horario WHERE id_hor = 2;
 
 
--- 10. TRANSACCION CON COMMIT:
--- Confirmar un cambio de forma permanente
+-- 10. TRANSACCION CON COMMIT
 START TRANSACTION;
 
-UPDATE Peluqueria
-SET horapeluque = '08:00-21:00'
-WHERE id_peluqueria = 1;
+UPDATE Sede
+SET hora_cierre = '21:00:00'
+WHERE id_sede = 1;
 
 COMMIT;
 
-SELECT
-    id_peluqueria,
-    nombre,
-    horapeluque
-FROM Peluqueria
-WHERE id_peluqueria = 1;
+SELECT id_sede, nombre_sede, hora_cierre FROM Sede WHERE id_sede = 1;
 
 
 -- ---------------------------------------------------------------------
--- F. DEMOSTRACION DE SEGURIDAD:
--- HASH (SHA2) + SALT
+-- F. SEGURIDAD: HASH (SHA2) + SALT, PROCEDIMIENTOS Y AUDITORIA
 -- ---------------------------------------------------------------------
 
 SELECT
-    SHA2(CONCAT('salt_usuario_1', 'Clave123*'), 256)
-    AS hash_usuario_1,
+    SHA2(CONCAT('salt_usuario_1', 'Clave123*'), 256) AS hash_usuario_1,
+    SHA2(CONCAT('salt_usuario_2', 'Clave123*'), 256) AS hash_usuario_2;
 
-    SHA2(CONCAT('salt_usuario_2', 'Clave123*'), 256)
-    AS hash_usuario_2;
+CREATE TABLE IF NOT EXISTS Cuenta_Acceso (
+    id_cuenta INT NOT NULL AUTO_INCREMENT,
+    id_cliente INT NULL,
+    usuario_login VARCHAR(50) NOT NULL,
+    correo VARCHAR(150) NOT NULL,
+    password_hash CHAR(64) NOT NULL,
+    salt CHAR(32) NOT NULL,
+    rol VARCHAR(20) NOT NULL DEFAULT 'CLIENTE',
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    intentos_fallidos INT NOT NULL DEFAULT 0,
+    bloqueado BOOLEAN NOT NULL DEFAULT FALSE,
+    ultimo_acceso DATETIME NULL,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_cuenta_acceso PRIMARY KEY (id_cuenta),
+    CONSTRAINT uq_cuenta_usuario UNIQUE (usuario_login),
+    CONSTRAINT uq_cuenta_correo UNIQUE (correo),
+    CONSTRAINT ck_cuenta_rol CHECK (rol IN ('ADMIN', 'SALON', 'CLIENTE')),
+    CONSTRAINT fk_cuenta_cliente FOREIGN KEY (id_cliente)
+        REFERENCES Cliente (id_cliente)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS Auditoria_Seguridad (
+    id_auditoria INT NOT NULL AUTO_INCREMENT,
+    id_cuenta INT NOT NULL,
+    accion VARCHAR(30) NOT NULL,
+    detalle VARCHAR(255) NULL,
+    usuario_bd VARCHAR(100) NOT NULL,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_auditoria_seguridad PRIMARY KEY (id_auditoria),
+    CONSTRAINT fk_auditoria_cuenta FOREIGN KEY (id_cuenta)
+        REFERENCES Cuenta_Acceso (id_cuenta)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+DROP PROCEDURE IF EXISTS sp_registrar_cuenta_glow;
+DROP PROCEDURE IF EXISTS sp_login_glow;
+DROP PROCEDURE IF EXISTS sp_cambiar_clave_glow;
+DROP TRIGGER IF EXISTS trg_cuenta_acceso_auditoria;
+
+DELIMITER //
+
+CREATE PROCEDURE sp_registrar_cuenta_glow(
+    IN p_usuario_login VARCHAR(50),
+    IN p_correo VARCHAR(150),
+    IN p_password VARCHAR(100),
+    IN p_rol VARCHAR(20),
+    IN p_id_cliente INT
+)
+BEGIN
+    DECLARE v_salt CHAR(32);
+
+    IF CHAR_LENGTH(p_password) < 8
+       OR CAST(p_password AS BINARY) = CAST(LOWER(p_password) AS BINARY)
+       OR p_password NOT REGEXP '[0-9]' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'La contraseña debe tener mínimo 8 caracteres, una mayúscula y un número';
+    END IF;
+
+    SET v_salt = LEFT(SHA2(CONCAT(UUID(), RAND(), NOW(6)), 256), 32);
+
+    INSERT INTO Cuenta_Acceso (
+        id_cliente,
+        usuario_login,
+        correo,
+        password_hash,
+        salt,
+        rol
+    )
+    VALUES (
+        p_id_cliente,
+        p_usuario_login,
+        p_correo,
+        SHA2(CONCAT(v_salt, p_password), 256),
+        v_salt,
+        p_rol
+    );
+END //
+
+CREATE PROCEDURE sp_login_glow(
+    IN p_usuario_login VARCHAR(50),
+    IN p_password VARCHAR(100),
+    OUT p_resultado VARCHAR(100)
+)
+BEGIN
+    DECLARE v_id INT DEFAULT NULL;
+    DECLARE v_hash CHAR(64);
+    DECLARE v_salt CHAR(32);
+    DECLARE v_bloqueado BOOLEAN DEFAULT FALSE;
+    DECLARE v_intentos INT DEFAULT 0;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_id = NULL;
+
+    SELECT
+        id_cuenta,
+        password_hash,
+        salt,
+        bloqueado,
+        intentos_fallidos
+    INTO
+        v_id,
+        v_hash,
+        v_salt,
+        v_bloqueado,
+        v_intentos
+    FROM Cuenta_Acceso
+    WHERE usuario_login = p_usuario_login
+      AND activo = TRUE;
+
+    IF v_id IS NULL THEN
+        SET p_resultado = 'Usuario o contraseña incorrectos';
+    ELSEIF v_bloqueado THEN
+        SET p_resultado = 'Cuenta bloqueada. Contacte al administrador';
+    ELSEIF v_hash = SHA2(CONCAT(v_salt, p_password), 256) THEN
+        UPDATE Cuenta_Acceso
+        SET intentos_fallidos = 0,
+            ultimo_acceso = NOW()
+        WHERE id_cuenta = v_id;
+        SET p_resultado = 'Acceso concedido';
+    ELSE
+        UPDATE Cuenta_Acceso
+        SET intentos_fallidos = COALESCE(v_intentos, 0) + 1,
+            bloqueado = (COALESCE(v_intentos, 0) + 1 >= 3)
+        WHERE id_cuenta = v_id;
+        SET p_resultado = 'Usuario o contraseña incorrectos';
+    END IF;
+END //
+
+CREATE PROCEDURE sp_cambiar_clave_glow(
+    IN p_usuario_login VARCHAR(50),
+    IN p_password_actual VARCHAR(100),
+    IN p_password_nueva VARCHAR(100),
+    OUT p_resultado VARCHAR(100)
+)
+BEGIN
+    DECLARE v_salt_nuevo CHAR(32);
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Cuenta_Acceso
+        WHERE usuario_login = p_usuario_login
+          AND password_hash = SHA2(CONCAT(salt, p_password_actual), 256)
+    ) THEN
+        SET p_resultado = 'La contraseña actual no es correcta';
+    ELSEIF CHAR_LENGTH(p_password_nueva) < 8
+       OR CAST(p_password_nueva AS BINARY) = CAST(LOWER(p_password_nueva) AS BINARY)
+       OR p_password_nueva NOT REGEXP '[0-9]' THEN
+        SET p_resultado = 'La nueva contraseña no cumple con la política';
+    ELSE
+        SET v_salt_nuevo = LEFT(SHA2(CONCAT(UUID(), RAND(), NOW(6)), 256), 32);
+
+        UPDATE Cuenta_Acceso
+        SET salt = v_salt_nuevo,
+            password_hash = SHA2(CONCAT(v_salt_nuevo, p_password_nueva), 256)
+        WHERE usuario_login = p_usuario_login;
+
+        SET p_resultado = 'Contraseña actualizada correctamente';
+    END IF;
+END //
+
+CREATE TRIGGER trg_cuenta_acceso_auditoria
+AFTER UPDATE ON Cuenta_Acceso
+FOR EACH ROW
+BEGIN
+    IF NOT (NEW.password_hash <=> OLD.password_hash) THEN
+        INSERT INTO Auditoria_Seguridad (id_cuenta, accion, detalle, usuario_bd)
+        VALUES (NEW.id_cuenta, 'CAMBIO_PASSWORD', 'Se actualizó el hash de contraseña', CURRENT_USER());
+    END IF;
+
+    IF NEW.bloqueado = TRUE AND OLD.bloqueado = FALSE THEN
+        INSERT INTO Auditoria_Seguridad (id_cuenta, accion, detalle, usuario_bd)
+        VALUES (NEW.id_cuenta, 'BLOQUEO', 'Bloqueada tras 3 intentos fallidos', CURRENT_USER());
+    END IF;
+END //
+
+DELIMITER ;
+
+CALL sp_registrar_cuenta_glow('ana_gomez', 'ana@correo.com', 'GlowGirl2026', 'CLIENTE', 1);
+CALL sp_registrar_cuenta_glow('carlos_p', 'carlos@correo.com', 'Salon2026!', 'CLIENTE', 2);
+CALL sp_registrar_cuenta_glow('Aslhy_Diaz', 'aslhydiaz@correo.com', 'Glow2026', 'ADMIN', NULL);
+CALL sp_registrar_cuenta_glow('Julieth_Quevedo', 'juliethquevedo@correo.com', 'Glow2026', 'ADMIN', NULL);
+
+SELECT id_cuenta, usuario_login, rol, salt, password_hash FROM Cuenta_Acceso;
 
 
 

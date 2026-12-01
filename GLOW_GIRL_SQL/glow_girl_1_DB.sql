@@ -1,13 +1,10 @@
-
 -- =====================================================================
-DDL, Data Definition Language
--- MODELO RELACIONAL GLOW GIRL
+-- DDL - DATA DEFINITION LANGUAGE
+-- NUEVO MODELO RELACIONAL GLOW GIRL
 -- =====================================================================
 
--- Eliminar base de datos si existe
 DROP DATABASE IF EXISTS glow_girl;
 
--- Crear base de datos
 CREATE DATABASE glow_girl
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
@@ -18,7 +15,6 @@ USE glow_girl;
 -- =====================================================================
 -- 1. CATEGORIA
 -- =====================================================================
-
 CREATE TABLE Categoria (
     id_categ INT NOT NULL AUTO_INCREMENT,
     categoria VARCHAR(20) NOT NULL,
@@ -27,9 +23,8 @@ CREATE TABLE Categoria (
 
 
 -- =====================================================================
--- 2. FOTOS DE SERVICIOS
+-- 2. FOTOSSER (FOTOS DE SERVICIOS)
 -- =====================================================================
-
 CREATE TABLE Fotosser (
     id_fotosser INT NOT NULL AUTO_INCREMENT,
     fotosser VARCHAR(255) NOT NULL,
@@ -40,23 +35,19 @@ CREATE TABLE Fotosser (
 -- =====================================================================
 -- 3. SERVICIO
 -- =====================================================================
-
 CREATE TABLE Servicio (
     id_servicio INT NOT NULL AUTO_INCREMENT,
     servicio VARCHAR(30) NOT NULL,
-    precio_ser DECIMAL(10,3) NOT NULL,
+    precio_ser DECIMAL(10,2) NOT NULL,
     durac_ser INT NOT NULL,
-    descripci VARCHAR(30) NOT NULL,
+    descripci VARCHAR(250) NOT NULL,
     id_categ INT NOT NULL,
     id_fotosser INT NOT NULL,
-
     CONSTRAINT pk_servicio PRIMARY KEY (id_servicio),
-
     CONSTRAINT fk_servicio_categoria FOREIGN KEY (id_categ)
         REFERENCES Categoria (id_categ)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
-
     CONSTRAINT fk_servicio_fotosser FOREIGN KEY (id_fotosser)
         REFERENCES Fotosser (id_fotosser)
         ON DELETE RESTRICT
@@ -65,69 +56,62 @@ CREATE TABLE Servicio (
 
 
 -- =====================================================================
--- 4. FOTOS DE PELUQUERIA
+-- 4. PELUQUERIA
 -- =====================================================================
-
-CREATE TABLE Fotospe (
-    id_fotospe INT NOT NULL AUTO_INCREMENT,
-    fotos VARCHAR(255) NOT NULL,
-    CONSTRAINT pk_fotospe PRIMARY KEY (id_fotospe)
+CREATE TABLE Peluqueria (
+    id_peluqueria INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(50) NOT NULL,
+    CONSTRAINT pk_peluqueria PRIMARY KEY (id_peluqueria)
 ) ENGINE = InnoDB;
 
 
 -- =====================================================================
--- 5. PELUQUERIA
+-- 5. SEDE
 -- =====================================================================
-
-CREATE TABLE Peluqueria (
-    id_peluqueria INT NOT NULL AUTO_INCREMENT,
-    horapeluque VARCHAR(20) NOT NULL,
-    direccion VARCHAR(20) NOT NULL,
-    nombre VARCHAR(20) NOT NULL,
-    ciudad VARCHAR(20) NOT NULL,
-    Fotospeid_fotospe INT NOT NULL,
-
-    CONSTRAINT pk_peluqueria PRIMARY KEY (id_peluqueria),
-
-    CONSTRAINT fk_peluqueria_fotospe FOREIGN KEY (Fotospeid_fotospe)
-        REFERENCES Fotospe (id_fotospe)
+CREATE TABLE Sede (
+    id_sede INT NOT NULL AUTO_INCREMENT,
+    id_peluqueria INT NOT NULL,
+    nombre_sede VARCHAR(100) NOT NULL,
+    direccion VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(50) NOT NULL,
+    hora_apertura TIME NOT NULL,
+    hora_cierre TIME NOT NULL,
+    estado VARCHAR(20) NOT NULL,
+    CONSTRAINT pk_sede PRIMARY KEY (id_sede),
+    CONSTRAINT fk_sede_peluqueria FOREIGN KEY (id_peluqueria)
+        REFERENCES Peluqueria (id_peluqueria)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 
 
 -- =====================================================================
--- 6. SOLICITUD DE AFILIACION
+-- 6. FOTOSPE (FOTOS DE SEDE)
 -- =====================================================================
-
-CREATE TABLE Solicitudafi (
-    id_solicitud INT NOT NULL AUTO_INCREMENT,
-    Solicitud VARCHAR(255) NOT NULL,
-    CONSTRAINT pk_solicitudafi PRIMARY KEY (id_solicitud)
+CREATE TABLE Fotospe (
+    id_fotospe INT NOT NULL AUTO_INCREMENT,
+    fotos VARCHAR(255) NOT NULL,
+    id_sede INT NOT NULL,
+    CONSTRAINT pk_fotospe PRIMARY KEY (id_fotospe),
+    CONSTRAINT fk_fotospe_sede FOREIGN KEY (id_sede)
+        REFERENCES Sede (id_sede)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 
 
 -- =====================================================================
 -- 7. TRABAJADOR
 -- =====================================================================
-
 CREATE TABLE Trabajador (
     id_trab INT NOT NULL AUTO_INCREMENT,
     nom_tra VARCHAR(50) NOT NULL,
     ape_tra VARCHAR(50) NOT NULL,
-    Peluqueriaid_peluqueria INT NOT NULL,
     estado VARCHAR(25) NOT NULL,
-    id_solicitud INT NOT NULL,
-
+    id_sede INT NOT NULL,
     CONSTRAINT pk_trabajador PRIMARY KEY (id_trab),
-
-    CONSTRAINT fk_trabajador_peluqueria FOREIGN KEY (Peluqueriaid_peluqueria)
-        REFERENCES Peluqueria (id_peluqueria)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE,
-
-    CONSTRAINT fk_trabajador_solicitudafi FOREIGN KEY (id_solicitud)
-        REFERENCES Solicitudafi (id_solicitud)
+    CONSTRAINT fk_trabajador_sede FOREIGN KEY (id_sede)
+        REFERENCES Sede (id_sede)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
 ) ENGINE = InnoDB;
@@ -136,18 +120,15 @@ CREATE TABLE Trabajador (
 -- =====================================================================
 -- 8. HORARIO
 -- =====================================================================
-
 CREATE TABLE Horario (
     id_hor INT NOT NULL AUTO_INCREMENT,
     dia_sem INT NOT NULL,
-    hora_ini VARCHAR(10) NOT NULL,
-    horafin VARCHAR(10) NOT NULL,
+    hora_ini TIME NOT NULL,
+    horafin TIME NOT NULL,
     estado VARCHAR(50) NOT NULL,
-    Trabajadorid_trab INT NOT NULL,
-
+    id_trab INT NOT NULL,
     CONSTRAINT pk_horario PRIMARY KEY (id_hor),
-
-    CONSTRAINT fk_horario_trabajador FOREIGN KEY (Trabajadorid_trab)
+    CONSTRAINT fk_horario_trabajador FOREIGN KEY (id_trab)
         REFERENCES Trabajador (id_trab)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
@@ -155,43 +136,17 @@ CREATE TABLE Horario (
 
 
 -- =====================================================================
--- 9. RELACION TRABAJADOR - SERVICIO
+-- 9. CLIENTE
 -- =====================================================================
-
-CREATE TABLE Trabajador_Servicio (
-    Trabajadorid_trab INT NOT NULL,
-    Servicioid_servicio INT NOT NULL,
-
-    CONSTRAINT pk_trabajador_servicio
-        PRIMARY KEY (Trabajadorid_trab, Servicioid_servicio),
-
-    CONSTRAINT fk_ts_trabajador FOREIGN KEY (Trabajadorid_trab)
-        REFERENCES Trabajador (id_trab)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE,
-
-    CONSTRAINT fk_ts_servicio FOREIGN KEY (Servicioid_servicio)
-        REFERENCES Servicio (id_servicio)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE
-) ENGINE = InnoDB;
-
-
--- =====================================================================
--- 10. CLIENTE
--- =====================================================================
-
 CREATE TABLE Cliente (
     id_cliente INT NOT NULL AUTO_INCREMENT,
-    nom_clien VARCHAR(50) NOT NULL,
+    nom_clien VARCHAR(150) NOT NULL,
     ape_clie VARCHAR(50) NOT NULL,
-    numdoc VARCHAR(11) NOT NULL,
+    numdoc VARCHAR(20) NOT NULL,
     tlf VARCHAR(11) NOT NULL,
-    correo VARCHAR(20) NOT NULL,
+    correo VARCHAR(150) NOT NULL,
     tipodoc VARCHAR(12) NOT NULL,
-
     CONSTRAINT pk_cliente PRIMARY KEY (id_cliente),
-
     CONSTRAINT uq_cliente_numdoc UNIQUE (numdoc),
     CONSTRAINT uq_cliente_tlf UNIQUE (tlf),
     CONSTRAINT uq_cliente_correo UNIQUE (correo)
@@ -199,50 +154,51 @@ CREATE TABLE Cliente (
 
 
 -- =====================================================================
--- 11. RESERVA
+-- 10. RESERVA
 -- =====================================================================
-
 CREATE TABLE Reserva (
     id_reserva INT NOT NULL AUTO_INCREMENT,
-    fechor_cita VARCHAR (20) NOT NULL,
-    Estadocitaid_escita VARCHAR(60) NOT NULL,
-    Clienteid_cliente INT NOT NULL,
-
+    fecha DATE NOT NULL,
+    hora_inicio TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+    Valor_total DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    estado VARCHAR(30) NOT NULL,
+    id_cliente INT NOT NULL,
+    id_sede INT NOT NULL,
     CONSTRAINT pk_reserva PRIMARY KEY (id_reserva),
-
-    CONSTRAINT fk_reserva_cliente FOREIGN KEY (Clienteid_cliente)
+    CONSTRAINT fk_reserva_cliente FOREIGN KEY (id_cliente)
         REFERENCES Cliente (id_cliente)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_reserva_sede FOREIGN KEY (id_sede)
+        REFERENCES Sede (id_sede)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 
 
 -- =====================================================================
--- 12. DETALLE RESERVA - SERVICIO
+-- 11. RESERVA_SERVICIO
 -- =====================================================================
-
 CREATE TABLE Reserva_Servicio (
-    Reservaid_reserva INT NOT NULL,
-    Servicioid_servicio INT NOT NULL,
+    id_reserva_servicio INT NOT NULL AUTO_INCREMENT,
+    id_reserva INT NOT NULL,
+    id_servicio INT NOT NULL,
     id_trab INT NOT NULL,
-    hora_inicio VARCHAR(10) NOT NULL,
-    hora_fin VARCHAR(10) NOT NULL,
-    valor VARCHAR(25) NOT NULL,
-     estado VARCHAR(30) NOT NULL,
-
-    CONSTRAINT pk_reserva_servicio
-        PRIMARY KEY (Reservaid_reserva, Servicioid_servicio),
-
-    CONSTRAINT fk_rs_reserva FOREIGN KEY (Reservaid_reserva)
+    valor_servicio DECIMAL(10,2) NOT NULL,
+    duracion INT NOT NULL,
+    hora_ini TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+    CONSTRAINT pk_reserva_servicio PRIMARY KEY (id_reserva_servicio),
+    CONSTRAINT uq_reserva_servicio_item UNIQUE (id_reserva, id_servicio),
+    CONSTRAINT fk_rs_reserva FOREIGN KEY (id_reserva)
         REFERENCES Reserva (id_reserva)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
-
-    CONSTRAINT fk_rs_servicio FOREIGN KEY (Servicioid_servicio)
+    CONSTRAINT fk_rs_servicio FOREIGN KEY (id_servicio)
         REFERENCES Servicio (id_servicio)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
-
     CONSTRAINT fk_rs_trabajador FOREIGN KEY (id_trab)
         REFERENCES Trabajador (id_trab)
         ON DELETE RESTRICT
@@ -253,9 +209,8 @@ CREATE TABLE Reserva_Servicio (
 -- =====================================================================
 -- INDICES PARA CONSULTAS FRECUENTES
 -- =====================================================================
-
-CREATE INDEX idx_peluqueria_ciudad
-ON Peluqueria (ciudad);
+CREATE INDEX idx_sede_ciudad
+ON Sede (ciudad);
 
 CREATE INDEX idx_servicio_nombre
 ON Servicio (servicio);
@@ -264,8 +219,7 @@ CREATE INDEX idx_cliente_apellido
 ON Cliente (ape_clie, nom_clien);
 
 CREATE INDEX idx_reserva_fecha
-ON Reserva (fechor_cita);
-
+ON Reserva (fecha);
 
 -- =====================================================================
 -- COMANDOS DE VERIFICACION Y DICCIONARIO DE DATOS
