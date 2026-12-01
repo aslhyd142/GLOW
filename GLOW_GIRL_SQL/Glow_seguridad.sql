@@ -1,6 +1,4 @@
-We're not supposed to be DOING THE GENERAL ADMINISTRATOR PART. USE glow_girl;
-   SEGURIDAD EN BASE DE DATOS - GLOW GIRL (HASH + SALT SHA2)
-   ===================================================================== */
+
 
 USE glow_girl;
 
