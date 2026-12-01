@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 27-11-2026 a las 21:25:03
+-- Tiempo de generación: 01-12-2026 a las 22:33:49
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -95,7 +95,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_login_glow` (IN `p_usuario_login
     END IF;
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_registrar_cuenta_glow` (IN `p_usuario_login` VARCHAR(50), IN `p_correo` VARCHAR(100), IN `p_password` VARCHAR(100), IN `p_rol` VARCHAR(20), IN `p_id_cliente` INT)   BEGIN
+CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_registrar_cuenta_glow` (IN `p_usuario_login` VARCHAR(50), IN `p_correo` VARCHAR(150), IN `p_password` VARCHAR(100), IN `p_rol` VARCHAR(20), IN `p_id_cliente` INT)   BEGIN
     DECLARE v_salt CHAR(32);
 
     IF CHAR_LENGTH(p_password) < 8
@@ -142,13 +142,6 @@ CREATE TABLE `auditoria_seguridad` (
   `fecha` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `auditoria_seguridad`
---
-
-INSERT INTO `auditoria_seguridad` (`id_auditoria`, `id_cuenta`, `accion`, `detalle`, `usuario_bd`, `fecha`) VALUES
-(1, 1, 'CAMBIO_PASSWORD', 'Se actualizó el hash de contraseña', 'root@localhost', '2026-11-27 14:47:29');
-
 -- --------------------------------------------------------
 
 --
@@ -179,11 +172,11 @@ INSERT INTO `categoria` (`id_categ`, `categoria`) VALUES
 
 CREATE TABLE `cliente` (
   `id_cliente` int(11) NOT NULL,
-  `nom_clien` varchar(50) NOT NULL,
+  `nom_clien` varchar(150) NOT NULL,
   `ape_clie` varchar(50) NOT NULL,
-  `numdoc` varchar(11) NOT NULL,
+  `numdoc` varchar(20) NOT NULL,
   `tlf` varchar(11) NOT NULL,
-  `correo` varchar(20) NOT NULL,
+  `correo` varchar(150) NOT NULL,
   `tipodoc` varchar(12) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -208,7 +201,7 @@ CREATE TABLE `cuenta_acceso` (
   `id_cuenta` int(11) NOT NULL,
   `id_cliente` int(11) DEFAULT NULL,
   `usuario_login` varchar(50) NOT NULL,
-  `correo` varchar(100) NOT NULL,
+  `correo` varchar(150) NOT NULL,
   `password_hash` char(64) NOT NULL,
   `salt` char(32) NOT NULL,
   `rol` varchar(20) NOT NULL DEFAULT 'CLIENTE',
@@ -224,10 +217,10 @@ CREATE TABLE `cuenta_acceso` (
 --
 
 INSERT INTO `cuenta_acceso` (`id_cuenta`, `id_cliente`, `usuario_login`, `correo`, `password_hash`, `salt`, `rol`, `activo`, `intentos_fallidos`, `bloqueado`, `ultimo_acceso`, `fecha_creacion`) VALUES
-(1, 1, 'ana_gomez', 'ana@correo.com', '4ae959947b96d1870a1c0e71a67c7238ac9060b027eee3625bf9edbdf19309dd', '246830876373c1a2a9a23e50a4003271', 'CLIENTE', 1, 0, 0, '2026-11-27 14:47:29', '2026-11-27 14:47:29'),
-(2, 2, 'carlos_p', 'carlos@correo.com', '48145be0b517f40f3743af351c6bd8108a020c4b2e5d226c5e9d2bf75d790cf4', 'c5cc92ce8d3db0f1eb0019fa1780f865', 'CLIENTE', 1, 0, 0, NULL, '2026-11-27 14:47:29'),
-(3, NULL, 'Aslhy_Diaz', 'aslhydiaz@correo.com', '651c64c9a3af1459f919975b5efcec17d8cd9bc3561864af5be43758ccd3fd13', '535fa807aa304fbd479dcfb0ecdc64ba', 'ADMIN', 1, 0, 0, '2026-11-27 15:06:56', '2026-11-27 14:51:47'),
-(4, NULL, 'Julieth_Quevedo', 'juliethquevedo@correo.com', '78fbbaade12b717dd49565999cbbc732985c65752443a1ee1f8b5ca68158a777', '5b5468574c1236d51652036917ad1c81', 'ADMIN', 1, 0, 0, '2026-11-27 15:10:11', '2026-11-27 14:51:47');
+(1, 1, 'ana_gomez', 'ana@correo.com', 'e16b73939eb2ac7c82da35821fcc979a8aeb9a59c4f2b4ca0ece188e1a3de474', '01500cfadce2263294cb6f0a862b11f8', 'CLIENTE', 1, 0, 0, NULL, '2026-12-01 16:32:35'),
+(2, 2, 'carlos_p', 'carlos@correo.com', 'eb8f6606e5aa7255ebebf4c30cdc1304467faf4af87045b739cc972427ac97f3', 'e0a70547ffa043d24f2e590512a2c338', 'CLIENTE', 1, 0, 0, NULL, '2026-12-01 16:32:35'),
+(3, NULL, 'Aslhy_Diaz', 'aslhydiaz@correo.com', '87bdca8cc22e7753237e320bafcf9d31750e28b14d07dc019699186b8d3e8fbd', '163b47203d251cfc4fd51335bfcf99c9', 'ADMIN', 1, 0, 0, NULL, '2026-12-01 16:32:35'),
+(4, NULL, 'Julieth_Quevedo', 'juliethquevedo@correo.com', 'ddf7c947b0d861173ca492199bcc4c8ab856e8f8d04bebc180c44bf45704b798', '4f6786c7b89199a05db428f5c64af917', 'ADMIN', 1, 0, 0, NULL, '2026-12-01 16:32:35');
 
 --
 -- Disparadores `cuenta_acceso`
@@ -255,19 +248,20 @@ DELIMITER ;
 
 CREATE TABLE `fotospe` (
   `id_fotospe` int(11) NOT NULL,
-  `fotos` varchar(255) NOT NULL
+  `fotos` varchar(255) NOT NULL,
+  `id_sede` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `fotospe`
 --
 
-INSERT INTO `fotospe` (`id_fotospe`, `fotos`) VALUES
-(1, 'salon_luxury_1.jpg'),
-(2, 'salon_elite_1.jpg'),
-(3, 'salon_sensacion_1.jpg'),
-(4, 'salon_caribe_1.jpg'),
-(5, 'salon_encanto_1.jpg');
+INSERT INTO `fotospe` (`id_fotospe`, `fotos`, `id_sede`) VALUES
+(1, 'salon_luxury_1.jpg', 1),
+(2, 'salon_elite_1.jpg', 2),
+(3, 'salon_sensacion_1.jpg', 3),
+(4, 'salon_caribe_1.jpg', 4),
+(5, 'salon_encanto_1.jpg', 5);
 
 -- --------------------------------------------------------
 
@@ -302,17 +296,17 @@ INSERT INTO `fotosser` (`id_fotosser`, `fotosser`) VALUES
 CREATE TABLE `horario` (
   `id_hor` int(11) NOT NULL,
   `dia_sem` int(11) NOT NULL,
-  `hora_ini` varchar(10) NOT NULL,
-  `horafin` varchar(10) NOT NULL,
+  `hora_ini` time NOT NULL,
+  `horafin` time NOT NULL,
   `estado` varchar(50) NOT NULL,
-  `Trabajadorid_trab` int(11) NOT NULL
+  `id_trab` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `horario`
 --
 
-INSERT INTO `horario` (`id_hor`, `dia_sem`, `hora_ini`, `horafin`, `estado`, `Trabajadorid_trab`) VALUES
+INSERT INTO `horario` (`id_hor`, `dia_sem`, `hora_ini`, `horafin`, `estado`, `id_trab`) VALUES
 (1, 2, '08:00:00', '17:00:00', 'Disponible', 1),
 (2, 3, '09:00:00', '18:00:00', 'Disponible', 2),
 (3, 4, '09:00:00', '19:00:00', 'Disponible', 3),
@@ -327,23 +321,19 @@ INSERT INTO `horario` (`id_hor`, `dia_sem`, `hora_ini`, `horafin`, `estado`, `Tr
 
 CREATE TABLE `peluqueria` (
   `id_peluqueria` int(11) NOT NULL,
-  `horapeluque` varchar(20) NOT NULL,
-  `direccion` varchar(20) NOT NULL,
-  `nombre` varchar(20) NOT NULL,
-  `ciudad` varchar(20) NOT NULL,
-  `Fotospeid_fotospe` int(11) NOT NULL
+  `nombre` varchar(50) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `peluqueria`
 --
 
-INSERT INTO `peluqueria` (`id_peluqueria`, `horapeluque`, `direccion`, `nombre`, `ciudad`, `Fotospeid_fotospe`) VALUES
-(1, '08:00-20:00', 'Calle 93 # 15-42', 'Luxury Hair', 'Bogota', 1),
-(2, '09:00-19:00', 'Cra. 43A # 10-21', 'Studio Elite', 'Medellin', 2),
-(3, '08:30-19:30', 'Calle 5 # 38-10', 'Sensacion Cali', 'Cali', 3),
-(4, '09:00-18:00', 'Calle 72 # 54-21', 'Caribe Lash', 'Barranquilla', 4),
-(5, '08:00-19:00', 'Cra. 7 # 22-14', 'Encanto Estetica', 'Pereira', 5);
+INSERT INTO `peluqueria` (`id_peluqueria`, `nombre`) VALUES
+(1, 'Luxury Hair'),
+(2, 'Studio Elite'),
+(3, 'Sensacion Cali'),
+(4, 'Caribe Lash'),
+(5, 'Encanto Estetica');
 
 -- --------------------------------------------------------
 
@@ -353,20 +343,24 @@ INSERT INTO `peluqueria` (`id_peluqueria`, `horapeluque`, `direccion`, `nombre`,
 
 CREATE TABLE `reserva` (
   `id_reserva` int(11) NOT NULL,
-  `fechor_cita` varchar(20) NOT NULL,
-  `Estadocitaid_escita` varchar(60) NOT NULL,
-  `Clienteid_cliente` int(11) NOT NULL
+  `fecha` date NOT NULL,
+  `hora_inicio` time NOT NULL,
+  `hora_fin` time NOT NULL,
+  `Valor_total` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `estado` varchar(30) NOT NULL,
+  `id_cliente` int(11) NOT NULL,
+  `id_sede` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `reserva`
 --
 
-INSERT INTO `reserva` (`id_reserva`, `fechor_cita`, `Estadocitaid_escita`, `Clienteid_cliente`) VALUES
-(1, '2026-11-25 10:00:00', 'Finalizada', 1),
-(2, '2026-11-26 14:30:00', 'Confirmada', 2),
-(3, '2026-11-27 09:00:00', 'Pendiente', 3),
-(4, '2026-11-28 16:00:00', 'Cancelada', 4);
+INSERT INTO `reserva` (`id_reserva`, `fecha`, `hora_inicio`, `hora_fin`, `Valor_total`, `estado`, `id_cliente`, `id_sede`) VALUES
+(1, '2026-11-25', '10:00:00', '10:50:00', 50000.00, 'Finalizada', 1, 1),
+(2, '2026-11-26', '14:30:00', '15:30:00', 35000.00, 'Confirmada', 2, 2),
+(3, '2026-11-27', '09:00:00', '10:30:00', 90000.00, 'Pendiente', 3, 3),
+(4, '2026-11-28', '16:00:00', '19:00:00', 250000.00, 'Cancelada', 4, 1);
 
 -- --------------------------------------------------------
 
@@ -375,24 +369,53 @@ INSERT INTO `reserva` (`id_reserva`, `fechor_cita`, `Estadocitaid_escita`, `Clie
 --
 
 CREATE TABLE `reserva_servicio` (
-  `Reservaid_reserva` int(11) NOT NULL,
-  `Servicioid_servicio` int(11) NOT NULL,
+  `id_reserva_servicio` int(11) NOT NULL,
+  `id_reserva` int(11) NOT NULL,
+  `id_servicio` int(11) NOT NULL,
   `id_trab` int(11) NOT NULL,
-  `hora_inicio` varchar(10) NOT NULL,
-  `hora_fin` varchar(10) NOT NULL,
-  `valor` varchar(25) NOT NULL,
-  `estado` varchar(30) NOT NULL
+  `valor_servicio` decimal(10,2) NOT NULL,
+  `duracion` int(11) NOT NULL,
+  `hora_ini` time NOT NULL,
+  `hora_fin` time NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `reserva_servicio`
 --
 
-INSERT INTO `reserva_servicio` (`Reservaid_reserva`, `Servicioid_servicio`, `id_trab`, `hora_inicio`, `hora_fin`, `valor`, `estado`) VALUES
-(1, 1, 1, '10:00:00', '10:50:00', '50000.00', 'Finalizada'),
-(2, 3, 3, '14:30:00', '15:30:00', '35000.00', 'Confirmada'),
-(3, 5, 4, '09:00:00', '10:30:00', '90000.00', 'Pendiente'),
-(4, 2, 1, '16:00:00', '19:00:00', '250000.00', 'Cancelada');
+INSERT INTO `reserva_servicio` (`id_reserva_servicio`, `id_reserva`, `id_servicio`, `id_trab`, `valor_servicio`, `duracion`, `hora_ini`, `hora_fin`) VALUES
+(1, 1, 1, 1, 50000.00, 50, '10:00:00', '10:50:00'),
+(2, 2, 3, 3, 35000.00, 60, '14:30:00', '15:30:00'),
+(3, 3, 5, 4, 90000.00, 90, '09:00:00', '10:30:00'),
+(4, 4, 2, 1, 250000.00, 180, '16:00:00', '19:00:00');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `sede`
+--
+
+CREATE TABLE `sede` (
+  `id_sede` int(11) NOT NULL,
+  `id_peluqueria` int(11) NOT NULL,
+  `nombre_sede` varchar(100) NOT NULL,
+  `direccion` varchar(100) NOT NULL,
+  `ciudad` varchar(50) NOT NULL,
+  `hora_apertura` time NOT NULL,
+  `hora_cierre` time NOT NULL,
+  `estado` varchar(20) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `sede`
+--
+
+INSERT INTO `sede` (`id_sede`, `id_peluqueria`, `nombre_sede`, `direccion`, `ciudad`, `hora_apertura`, `hora_cierre`, `estado`) VALUES
+(1, 1, 'Luxury Hair Norte', 'Calle 93 # 15-42', 'Bogota', '08:00:00', '20:00:00', 'Activa'),
+(2, 2, 'Studio Elite Poblado', 'Cra. 43A # 10-21', 'Medellin', '09:00:00', '19:00:00', 'Activa'),
+(3, 3, 'Sensacion Cali Centro', 'Calle 5 # 38-10', 'Cali', '08:30:00', '19:30:00', 'Activa'),
+(4, 4, 'Caribe Lash Norte', 'Calle 72 # 54-21', 'Barranquilla', '09:00:00', '18:00:00', 'Activa'),
+(5, 5, 'Encanto Estetica Centro', 'Cra. 7 # 22-14', 'Pereira', '08:00:00', '19:00:00', 'Activa');
 
 -- --------------------------------------------------------
 
@@ -403,9 +426,9 @@ INSERT INTO `reserva_servicio` (`Reservaid_reserva`, `Servicioid_servicio`, `id_
 CREATE TABLE `servicio` (
   `id_servicio` int(11) NOT NULL,
   `servicio` varchar(30) NOT NULL,
-  `precio_ser` decimal(10,3) NOT NULL,
+  `precio_ser` decimal(10,2) NOT NULL,
   `durac_ser` int(11) NOT NULL,
-  `descripci` varchar(30) NOT NULL,
+  `descripci` varchar(250) NOT NULL,
   `id_categ` int(11) NOT NULL,
   `id_fotosser` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -415,35 +438,13 @@ CREATE TABLE `servicio` (
 --
 
 INSERT INTO `servicio` (`id_servicio`, `servicio`, `precio_ser`, `durac_ser`, `descripci`, `id_categ`, `id_fotosser`) VALUES
-(1, 'Corte Moderno', 50000.000, 50, 'Corte de cabello y blower', 1, 1),
-(2, 'Balayage Premium', 250000.000, 180, 'Iluminacion y coloracion', 1, 2),
-(3, 'Manicure Semi', 35000.000, 60, 'Esmaltado semipermanente', 2, 3),
-(4, 'Unas Acrilicas', 95000.000, 120, 'Aplicacion de unas acrilicas', 2, 4),
-(5, 'Pestanas Pelo a Pelo', 90000.000, 90, 'Extension pelo a pelo', 3, 5),
-(6, 'Limpieza Facial', 120000.000, 75, 'Limpieza e hidratacion facial', 4, 6),
-(7, 'Maquillaje Social', 80000.000, 60, 'Maquillaje para eventos', 5, 7);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `solicitudafi`
---
-
-CREATE TABLE `solicitudafi` (
-  `id_solicitud` int(11) NOT NULL,
-  `Solicitud` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `solicitudafi`
---
-
-INSERT INTO `solicitudafi` (`id_solicitud`, `Solicitud`) VALUES
-(1, 'Afiliacion Luxury Hair'),
-(2, 'Afiliacion Studio Elite'),
-(3, 'Afiliacion Sensacion Cali'),
-(4, 'Afiliacion Caribe Lash'),
-(5, 'Afiliacion Encanto Estetica');
+(1, 'Corte Moderno', 50000.00, 50, 'Corte de cabello y blower', 1, 1),
+(2, 'Balayage Premium', 250000.00, 180, 'Iluminacion y coloracion', 1, 2),
+(3, 'Manicure Semi', 35000.00, 60, 'Esmaltado semipermanente', 2, 3),
+(4, 'Unas Acrilicas', 95000.00, 120, 'Aplicacion de unas acrilicas', 2, 4),
+(5, 'Pestanas Pelo a Pelo', 90000.00, 90, 'Extension pelo a pelo', 3, 5),
+(6, 'Limpieza Facial', 120000.00, 75, 'Limpieza e hidratacion facial', 4, 6),
+(7, 'Maquillaje Social', 80000.00, 60, 'Maquillaje para eventos', 5, 7);
 
 -- --------------------------------------------------------
 
@@ -455,69 +456,21 @@ CREATE TABLE `trabajador` (
   `id_trab` int(11) NOT NULL,
   `nom_tra` varchar(50) NOT NULL,
   `ape_tra` varchar(50) NOT NULL,
-  `Peluqueriaid_peluqueria` int(11) NOT NULL,
   `estado` varchar(25) NOT NULL,
-  `id_solicitud` int(11) NOT NULL
+  `id_sede` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `trabajador`
 --
 
-INSERT INTO `trabajador` (`id_trab`, `nom_tra`, `ape_tra`, `Peluqueriaid_peluqueria`, `estado`, `id_solicitud`) VALUES
-(1, 'Camila', 'Rojas Soto', 1, 'Activo', 1),
-(2, 'Andrea', 'Perez Gomez', 1, 'Activo', 1),
-(3, 'Julian', 'Mejia Marin', 2, 'Activo', 2),
-(4, 'Sofia', 'Castillo Ruiz', 3, 'Activo', 3),
-(5, 'Marcela', 'Henao Restrepo', 4, 'Activo', 4),
-(6, 'Diana', 'Torres Melo', 5, 'Activo', 5);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `trabajador_servicio`
---
-
-CREATE TABLE `trabajador_servicio` (
-  `Trabajadorid_trab` int(11) NOT NULL,
-  `Servicioid_servicio` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `trabajador_servicio`
---
-
-INSERT INTO `trabajador_servicio` (`Trabajadorid_trab`, `Servicioid_servicio`) VALUES
-(1, 1),
-(1, 2),
-(2, 1),
-(2, 7),
-(3, 3),
-(3, 4),
-(4, 5),
-(5, 6);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `usuarios`
---
-
-CREATE TABLE `usuarios` (
-  `id` int(11) NOT NULL,
-  `nombre` varchar(100) NOT NULL,
-  `email` varchar(100) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `rol` varchar(20) NOT NULL DEFAULT 'admin',
-  `estado` tinyint(1) NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `usuarios`
---
-
-INSERT INTO `usuarios` (`id`, `nombre`, `email`, `password`, `rol`, `estado`) VALUES
-(1, 'Administrador', 'admin@inventario.com', '$2b$10$jnTQxvdGjvW7u/JmlokThu1VSlD.OCrUFOuFtzTc8RfqZFSFcT6oG', 'admin', 1);
+INSERT INTO `trabajador` (`id_trab`, `nom_tra`, `ape_tra`, `estado`, `id_sede`) VALUES
+(1, 'Camila', 'Rojas Soto', 'Activo', 1),
+(2, 'Andrea', 'Perez Gomez', 'Activo', 1),
+(3, 'Julian', 'Mejia Marin', 'Activo', 2),
+(4, 'Sofia', 'Castillo Ruiz', 'Activo', 3),
+(5, 'Marcela', 'Henao Restrepo', 'Activo', 4),
+(6, 'Diana', 'Torres Melo', 'Activo', 5);
 
 --
 -- Índices para tablas volcadas
@@ -558,7 +511,8 @@ ALTER TABLE `cuenta_acceso`
 -- Indices de la tabla `fotospe`
 --
 ALTER TABLE `fotospe`
-  ADD PRIMARY KEY (`id_fotospe`);
+  ADD PRIMARY KEY (`id_fotospe`),
+  ADD KEY `fk_fotospe_sede` (`id_sede`);
 
 --
 -- Indices de la tabla `fotosser`
@@ -571,29 +525,37 @@ ALTER TABLE `fotosser`
 --
 ALTER TABLE `horario`
   ADD PRIMARY KEY (`id_hor`),
-  ADD KEY `fk_horario_trabajador` (`Trabajadorid_trab`);
+  ADD KEY `fk_horario_trabajador` (`id_trab`);
 
 --
 -- Indices de la tabla `peluqueria`
 --
 ALTER TABLE `peluqueria`
-  ADD PRIMARY KEY (`id_peluqueria`),
-  ADD KEY `fk_peluqueria_fotospe` (`Fotospeid_fotospe`);
+  ADD PRIMARY KEY (`id_peluqueria`);
 
 --
 -- Indices de la tabla `reserva`
 --
 ALTER TABLE `reserva`
   ADD PRIMARY KEY (`id_reserva`),
-  ADD KEY `fk_reserva_cliente` (`Clienteid_cliente`);
+  ADD KEY `fk_reserva_cliente` (`id_cliente`),
+  ADD KEY `fk_reserva_sede` (`id_sede`);
 
 --
 -- Indices de la tabla `reserva_servicio`
 --
 ALTER TABLE `reserva_servicio`
-  ADD PRIMARY KEY (`Reservaid_reserva`,`Servicioid_servicio`),
-  ADD KEY `fk_rs_servicio` (`Servicioid_servicio`),
+  ADD PRIMARY KEY (`id_reserva_servicio`),
+  ADD UNIQUE KEY `uq_reserva_servicio_item` (`id_reserva`,`id_servicio`),
+  ADD KEY `fk_rs_servicio` (`id_servicio`),
   ADD KEY `fk_rs_trabajador` (`id_trab`);
+
+--
+-- Indices de la tabla `sede`
+--
+ALTER TABLE `sede`
+  ADD PRIMARY KEY (`id_sede`),
+  ADD KEY `fk_sede_peluqueria` (`id_peluqueria`);
 
 --
 -- Indices de la tabla `servicio`
@@ -604,32 +566,11 @@ ALTER TABLE `servicio`
   ADD KEY `fk_servicio_fotosser` (`id_fotosser`);
 
 --
--- Indices de la tabla `solicitudafi`
---
-ALTER TABLE `solicitudafi`
-  ADD PRIMARY KEY (`id_solicitud`);
-
---
 -- Indices de la tabla `trabajador`
 --
 ALTER TABLE `trabajador`
   ADD PRIMARY KEY (`id_trab`),
-  ADD KEY `fk_trabajador_peluqueria` (`Peluqueriaid_peluqueria`),
-  ADD KEY `fk_trabajador_solicitudafi` (`id_solicitud`);
-
---
--- Indices de la tabla `trabajador_servicio`
---
-ALTER TABLE `trabajador_servicio`
-  ADD PRIMARY KEY (`Trabajadorid_trab`,`Servicioid_servicio`),
-  ADD KEY `fk_ts_servicio` (`Servicioid_servicio`);
-
---
--- Indices de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_usuarios_email` (`email`);
+  ADD KEY `fk_trabajador_sede` (`id_sede`);
 
 --
 -- AUTO_INCREMENT de las tablas volcadas
@@ -639,7 +580,7 @@ ALTER TABLE `usuarios`
 -- AUTO_INCREMENT de la tabla `auditoria_seguridad`
 --
 ALTER TABLE `auditoria_seguridad`
-  MODIFY `id_auditoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id_auditoria` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de la tabla `categoria`
@@ -690,28 +631,28 @@ ALTER TABLE `reserva`
   MODIFY `id_reserva` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
+-- AUTO_INCREMENT de la tabla `reserva_servicio`
+--
+ALTER TABLE `reserva_servicio`
+  MODIFY `id_reserva_servicio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT de la tabla `sede`
+--
+ALTER TABLE `sede`
+  MODIFY `id_sede` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
 -- AUTO_INCREMENT de la tabla `servicio`
 --
 ALTER TABLE `servicio`
   MODIFY `id_servicio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT de la tabla `solicitudafi`
---
-ALTER TABLE `solicitudafi`
-  MODIFY `id_solicitud` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
 -- AUTO_INCREMENT de la tabla `trabajador`
 --
 ALTER TABLE `trabajador`
   MODIFY `id_trab` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
-
---
--- AUTO_INCREMENT de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Restricciones para tablas volcadas
@@ -730,30 +671,37 @@ ALTER TABLE `cuenta_acceso`
   ADD CONSTRAINT `fk_cuenta_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id_cliente`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
+-- Filtros para la tabla `fotospe`
+--
+ALTER TABLE `fotospe`
+  ADD CONSTRAINT `fk_fotospe_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
+
+--
 -- Filtros para la tabla `horario`
 --
 ALTER TABLE `horario`
-  ADD CONSTRAINT `fk_horario_trabajador` FOREIGN KEY (`Trabajadorid_trab`) REFERENCES `trabajador` (`id_trab`) ON UPDATE CASCADE;
-
---
--- Filtros para la tabla `peluqueria`
---
-ALTER TABLE `peluqueria`
-  ADD CONSTRAINT `fk_peluqueria_fotospe` FOREIGN KEY (`Fotospeid_fotospe`) REFERENCES `fotospe` (`id_fotospe`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_horario_trabajador` FOREIGN KEY (`id_trab`) REFERENCES `trabajador` (`id_trab`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `reserva`
 --
 ALTER TABLE `reserva`
-  ADD CONSTRAINT `fk_reserva_cliente` FOREIGN KEY (`Clienteid_cliente`) REFERENCES `cliente` (`id_cliente`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_reserva_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id_cliente`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_reserva_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `reserva_servicio`
 --
 ALTER TABLE `reserva_servicio`
-  ADD CONSTRAINT `fk_rs_reserva` FOREIGN KEY (`Reservaid_reserva`) REFERENCES `reserva` (`id_reserva`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_rs_servicio` FOREIGN KEY (`Servicioid_servicio`) REFERENCES `servicio` (`id_servicio`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_rs_reserva` FOREIGN KEY (`id_reserva`) REFERENCES `reserva` (`id_reserva`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_rs_servicio` FOREIGN KEY (`id_servicio`) REFERENCES `servicio` (`id_servicio`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_rs_trabajador` FOREIGN KEY (`id_trab`) REFERENCES `trabajador` (`id_trab`) ON UPDATE CASCADE;
+
+--
+-- Filtros para la tabla `sede`
+--
+ALTER TABLE `sede`
+  ADD CONSTRAINT `fk_sede_peluqueria` FOREIGN KEY (`id_peluqueria`) REFERENCES `peluqueria` (`id_peluqueria`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `servicio`
@@ -766,15 +714,7 @@ ALTER TABLE `servicio`
 -- Filtros para la tabla `trabajador`
 --
 ALTER TABLE `trabajador`
-  ADD CONSTRAINT `fk_trabajador_peluqueria` FOREIGN KEY (`Peluqueriaid_peluqueria`) REFERENCES `peluqueria` (`id_peluqueria`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_trabajador_solicitudafi` FOREIGN KEY (`id_solicitud`) REFERENCES `solicitudafi` (`id_solicitud`) ON UPDATE CASCADE;
-
---
--- Filtros para la tabla `trabajador_servicio`
---
-ALTER TABLE `trabajador_servicio`
-  ADD CONSTRAINT `fk_ts_servicio` FOREIGN KEY (`Servicioid_servicio`) REFERENCES `servicio` (`id_servicio`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_ts_trabajador` FOREIGN KEY (`Trabajadorid_trab`) REFERENCES `trabajador` (`id_trab`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_trabajador_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
