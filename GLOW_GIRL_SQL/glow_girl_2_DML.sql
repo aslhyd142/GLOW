@@ -32,7 +32,7 @@ INSERT INTO Peluqueria (nombre) VALUES
 INSERT INTO Sede
 (id_peluqueria, nombre_sede, direccion, ciudad, hora_apertura, hora_cierre, estado)
 VALUES
-(1, 'Luxury Hair Norte', 'Calle 93 # 15-42', 'Bogota', '08:00:00', '20:00:00', 'Activa'),
+(1, 'Luxury Hair Norte', 'Calle 93 # 15-42', 'Bogota', '08:00:00', '20:00:00', 'Active'),
 (2, 'Studio Elite Poblado', 'Cra. 43A # 10-21', 'Medellin', '09:00:00', '19:00:00', 'Activa'),
 (3, 'Sensacion Cali Centro', 'Calle 5 # 38-10', 'Cali', '08:30:00', '19:30:00', 'Activa'),
 (4, 'Caribe Lash Norte', 'Calle 72 # 54-21', 'Barranquilla', '09:00:00', '18:00:00', 'Activa'),
@@ -546,7 +546,7 @@ CALL sp_registrar_cuenta_glow('Aslhy_Diaz', 'aslhydiaz@correo.com', 'Glow2026', 
 CALL sp_registrar_cuenta_glow('Julieth_Quevedo', 'juliethquevedo@correo.com', 'Glow2026', 'SALON_MANAGER', NULL);
 
 -- 3) Especialista de belleza
-CALL sp_registrar_cuenta_glow('camila_rojas', 'camila.rojas@correo.com', 'Especialista2026', 'ESPECIALISTA', NULL);
+CALL sp_registrar_cuenta_glow('camila_rojas', 'camila.rojas@correo.com', 'Glow2026', 'ESPECIALISTA', NULL);
 
 SELECT id_cuenta, usuario_login, rol, salt, password_hash FROM Cuenta_Acceso;
 
