@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 01-12-2026 a las 22:33:49
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
+-- Tiempo de generación: 03-12-2026 a las 04:22:08
+-- Versión del servidor: 10.11.16-MariaDB
+-- Versión de PHP: 8.5.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -140,7 +140,7 @@ CREATE TABLE `auditoria_seguridad` (
   `detalle` varchar(255) DEFAULT NULL,
   `usuario_bd` varchar(100) NOT NULL,
   `fecha` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -151,7 +151,7 @@ CREATE TABLE `auditoria_seguridad` (
 CREATE TABLE `categoria` (
   `id_categ` int(11) NOT NULL,
   `categoria` varchar(20) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `categoria`
@@ -178,7 +178,7 @@ CREATE TABLE `cliente` (
   `tlf` varchar(11) NOT NULL,
   `correo` varchar(150) NOT NULL,
   `tipodoc` varchar(12) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `cliente`
@@ -217,10 +217,10 @@ CREATE TABLE `cuenta_acceso` (
 --
 
 INSERT INTO `cuenta_acceso` (`id_cuenta`, `id_cliente`, `usuario_login`, `correo`, `password_hash`, `salt`, `rol`, `activo`, `intentos_fallidos`, `bloqueado`, `ultimo_acceso`, `fecha_creacion`) VALUES
-(1, 1, 'ana_gomez', 'ana@correo.com', 'e16b73939eb2ac7c82da35821fcc979a8aeb9a59c4f2b4ca0ece188e1a3de474', '01500cfadce2263294cb6f0a862b11f8', 'CLIENTE', 1, 0, 0, NULL, '2026-12-01 16:32:35'),
-(2, 2, 'carlos_p', 'carlos@correo.com', 'eb8f6606e5aa7255ebebf4c30cdc1304467faf4af87045b739cc972427ac97f3', 'e0a70547ffa043d24f2e590512a2c338', 'CLIENTE', 1, 0, 0, NULL, '2026-12-01 16:32:35'),
-(3, NULL, 'Aslhy_Diaz', 'aslhydiaz@correo.com', '87bdca8cc22e7753237e320bafcf9d31750e28b14d07dc019699186b8d3e8fbd', '163b47203d251cfc4fd51335bfcf99c9', 'ADMIN', 1, 0, 0, NULL, '2026-12-01 16:32:35'),
-(4, NULL, 'Julieth_Quevedo', 'juliethquevedo@correo.com', 'ddf7c947b0d861173ca492199bcc4c8ab856e8f8d04bebc180c44bf45704b798', '4f6786c7b89199a05db428f5c64af917', 'ADMIN', 1, 0, 0, NULL, '2026-12-01 16:32:35');
+(1, 1, 'ana_gomez', 'ana@correo.com', '1c5825bd223ee83bbbff7be3a8f20c69a0715549ddaa4ae335f9b4edfa8ceff0', 'b2d48f86d83a49ee1b442393f954ab6a', 'CLIENTE', 1, 0, 0, NULL, '2026-12-02 22:19:20'),
+(2, NULL, 'Aslhy_Diaz', 'aslhydiaz@correo.com', '75f51bba5d189044de786ff239e209d35b3be80673f0d748d8d92a928104f80a', 'bd162af213e60393f50e0abb83f4b02a', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-02 22:19:20'),
+(3, NULL, 'Julieth_Quevedo', 'juliethquevedo@correo.com', '55ae2df40e6bc87aae83aba06d85bbfc000f97165b7b32e7959c644fa4dca2e7', '4c1beb0b4697de2d30e9686eea1adbf2', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-02 22:19:20'),
+(4, NULL, 'camila_rojas', 'camila.rojas@correo.com', '5c1138163acd9baa1d31906c19146d2eb431358430a8b682cd24a92bd5b5001d', '3eb50c87a819ac03e248aabe30213111', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-02 22:19:20');
 
 --
 -- Disparadores `cuenta_acceso`
@@ -250,7 +250,7 @@ CREATE TABLE `fotospe` (
   `id_fotospe` int(11) NOT NULL,
   `fotos` varchar(255) NOT NULL,
   `id_sede` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `fotospe`
@@ -271,21 +271,22 @@ INSERT INTO `fotospe` (`id_fotospe`, `fotos`, `id_sede`) VALUES
 
 CREATE TABLE `fotosser` (
   `id_fotosser` int(11) NOT NULL,
-  `fotosser` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `fotosser` varchar(255) NOT NULL,
+  `id_servicio` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `fotosser`
 --
 
-INSERT INTO `fotosser` (`id_fotosser`, `fotosser`) VALUES
-(1, 'corte_blower.jpg'),
-(2, 'balayage.jpg'),
-(3, 'manicure_semi.jpg'),
-(4, 'unas_acrilicas.jpg'),
-(5, 'pestanas_pelo.jpg'),
-(6, 'limpieza_facial.jpg'),
-(7, 'maquillaje_social.jpg');
+INSERT INTO `fotosser` (`id_fotosser`, `fotosser`, `id_servicio`) VALUES
+(1, 'corte_blower.jpg', 1),
+(2, 'balayage.jpg', 2),
+(3, 'manicure_semi.jpg', 3),
+(4, 'unas_acrilicas.jpg', 4),
+(5, 'pestanas_pelo.jpg', 5),
+(6, 'limpieza_facial.jpg', 6),
+(7, 'maquillaje_social.jpg', 7);
 
 -- --------------------------------------------------------
 
@@ -297,21 +298,20 @@ CREATE TABLE `horario` (
   `id_hor` int(11) NOT NULL,
   `dia_sem` int(11) NOT NULL,
   `hora_ini` time NOT NULL,
-  `horafin` time NOT NULL,
-  `estado` varchar(50) NOT NULL,
-  `id_trab` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `hora_fin` time NOT NULL,
+  `estado` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `horario`
 --
 
-INSERT INTO `horario` (`id_hor`, `dia_sem`, `hora_ini`, `horafin`, `estado`, `id_trab`) VALUES
-(1, 2, '08:00:00', '17:00:00', 'Disponible', 1),
-(2, 3, '09:00:00', '18:00:00', 'Disponible', 2),
-(3, 4, '09:00:00', '19:00:00', 'Disponible', 3),
-(4, 5, '10:00:00', '19:00:00', 'Disponible', 4),
-(5, 6, '08:00:00', '16:00:00', 'Disponible', 5);
+INSERT INTO `horario` (`id_hor`, `dia_sem`, `hora_ini`, `hora_fin`, `estado`) VALUES
+(1, 2, '08:00:00', '17:00:00', 'Disponible'),
+(2, 3, '09:00:00', '18:00:00', 'Disponible'),
+(3, 4, '09:00:00', '19:00:00', 'Disponible'),
+(4, 5, '10:00:00', '19:00:00', 'Disponible'),
+(5, 6, '08:00:00', '16:00:00', 'Disponible');
 
 -- --------------------------------------------------------
 
@@ -322,7 +322,7 @@ INSERT INTO `horario` (`id_hor`, `dia_sem`, `hora_ini`, `horafin`, `estado`, `id
 CREATE TABLE `peluqueria` (
   `id_peluqueria` int(11) NOT NULL,
   `nombre` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `peluqueria`
@@ -343,24 +343,25 @@ INSERT INTO `peluqueria` (`id_peluqueria`, `nombre`) VALUES
 
 CREATE TABLE `reserva` (
   `id_reserva` int(11) NOT NULL,
-  `fecha` date NOT NULL,
+  `id_cliente` int(11) NOT NULL,
+  `id_sede` int(11) NOT NULL,
+  `id_reserva_servicio` int(11) NOT NULL,
   `hora_inicio` time NOT NULL,
   `hora_fin` time NOT NULL,
   `Valor_total` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `estado` varchar(30) NOT NULL,
-  `id_cliente` int(11) NOT NULL,
-  `id_sede` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `fecha` date NOT NULL,
+  `estado` varchar(35) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `reserva`
 --
 
-INSERT INTO `reserva` (`id_reserva`, `fecha`, `hora_inicio`, `hora_fin`, `Valor_total`, `estado`, `id_cliente`, `id_sede`) VALUES
-(1, '2026-11-25', '10:00:00', '10:50:00', 50000.00, 'Finalizada', 1, 1),
-(2, '2026-11-26', '14:30:00', '15:30:00', 35000.00, 'Confirmada', 2, 2),
-(3, '2026-11-27', '09:00:00', '10:30:00', 90000.00, 'Pendiente', 3, 3),
-(4, '2026-11-28', '16:00:00', '19:00:00', 250000.00, 'Cancelada', 4, 1);
+INSERT INTO `reserva` (`id_reserva`, `id_cliente`, `id_sede`, `id_reserva_servicio`, `hora_inicio`, `hora_fin`, `Valor_total`, `fecha`, `estado`) VALUES
+(1, 1, 1, 1, '10:00:00', '10:50:00', 50000.00, '2026-11-25', 'Finalizada'),
+(2, 2, 2, 2, '14:30:00', '15:30:00', 35000.00, '2026-11-26', 'Confirmada'),
+(3, 3, 3, 3, '09:00:00', '10:30:00', 90000.00, '2026-11-27', 'Pendiente'),
+(4, 4, 1, 4, '16:00:00', '19:00:00', 250000.00, '2026-11-28', 'Cancelada');
 
 -- --------------------------------------------------------
 
@@ -370,24 +371,24 @@ INSERT INTO `reserva` (`id_reserva`, `fecha`, `hora_inicio`, `hora_fin`, `Valor_
 
 CREATE TABLE `reserva_servicio` (
   `id_reserva_servicio` int(11) NOT NULL,
-  `id_reserva` int(11) NOT NULL,
   `id_servicio` int(11) NOT NULL,
   `id_trab` int(11) NOT NULL,
+  `id_hor` int(11) NOT NULL,
+  `fecha` date NOT NULL,
   `valor_servicio` decimal(10,2) NOT NULL,
-  `duracion` int(11) NOT NULL,
   `hora_ini` time NOT NULL,
   `hora_fin` time NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `reserva_servicio`
 --
 
-INSERT INTO `reserva_servicio` (`id_reserva_servicio`, `id_reserva`, `id_servicio`, `id_trab`, `valor_servicio`, `duracion`, `hora_ini`, `hora_fin`) VALUES
-(1, 1, 1, 1, 50000.00, 50, '10:00:00', '10:50:00'),
-(2, 2, 3, 3, 35000.00, 60, '14:30:00', '15:30:00'),
-(3, 3, 5, 4, 90000.00, 90, '09:00:00', '10:30:00'),
-(4, 4, 2, 1, 250000.00, 180, '16:00:00', '19:00:00');
+INSERT INTO `reserva_servicio` (`id_reserva_servicio`, `id_servicio`, `id_trab`, `id_hor`, `fecha`, `valor_servicio`, `hora_ini`, `hora_fin`) VALUES
+(1, 1, 1, 1, '2026-11-25', 50000.00, '10:00:00', '10:50:00'),
+(2, 3, 3, 2, '2026-11-26', 35000.00, '14:30:00', '15:30:00'),
+(3, 5, 4, 3, '2026-11-27', 90000.00, '09:00:00', '10:30:00'),
+(4, 2, 1, 4, '2026-11-28', 250000.00, '16:00:00', '19:00:00');
 
 -- --------------------------------------------------------
 
@@ -404,7 +405,7 @@ CREATE TABLE `sede` (
   `hora_apertura` time NOT NULL,
   `hora_cierre` time NOT NULL,
   `estado` varchar(20) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `sede`
@@ -429,22 +430,22 @@ CREATE TABLE `servicio` (
   `precio_ser` decimal(10,2) NOT NULL,
   `durac_ser` int(11) NOT NULL,
   `descripci` varchar(250) NOT NULL,
-  `id_categ` int(11) NOT NULL,
-  `id_fotosser` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `id_sede` int(11) NOT NULL,
+  `id_categ` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `servicio`
 --
 
-INSERT INTO `servicio` (`id_servicio`, `servicio`, `precio_ser`, `durac_ser`, `descripci`, `id_categ`, `id_fotosser`) VALUES
+INSERT INTO `servicio` (`id_servicio`, `servicio`, `precio_ser`, `durac_ser`, `descripci`, `id_sede`, `id_categ`) VALUES
 (1, 'Corte Moderno', 50000.00, 50, 'Corte de cabello y blower', 1, 1),
-(2, 'Balayage Premium', 250000.00, 180, 'Iluminacion y coloracion', 1, 2),
-(3, 'Manicure Semi', 35000.00, 60, 'Esmaltado semipermanente', 2, 3),
-(4, 'Unas Acrilicas', 95000.00, 120, 'Aplicacion de unas acrilicas', 2, 4),
-(5, 'Pestanas Pelo a Pelo', 90000.00, 90, 'Extension pelo a pelo', 3, 5),
-(6, 'Limpieza Facial', 120000.00, 75, 'Limpieza e hidratacion facial', 4, 6),
-(7, 'Maquillaje Social', 80000.00, 60, 'Maquillaje para eventos', 5, 7);
+(2, 'Balayage Premium', 250000.00, 180, 'Iluminacion y coloracion', 1, 1),
+(3, 'Manicure Semi', 35000.00, 60, 'Esmaltado semipermanente', 2, 2),
+(4, 'Unas Acrilicas', 95000.00, 120, 'Aplicacion de unas acrilicas', 2, 2),
+(5, 'Pestanas Pelo a Pelo', 90000.00, 90, 'Extension pelo a pelo', 3, 3),
+(6, 'Limpieza Facial', 120000.00, 75, 'Limpieza e hidratacion facial', 4, 4),
+(7, 'Maquillaje Social', 80000.00, 60, 'Maquillaje para eventos', 5, 5);
 
 -- --------------------------------------------------------
 
@@ -455,22 +456,47 @@ INSERT INTO `servicio` (`id_servicio`, `servicio`, `precio_ser`, `durac_ser`, `d
 CREATE TABLE `trabajador` (
   `id_trab` int(11) NOT NULL,
   `nom_tra` varchar(50) NOT NULL,
-  `ape_tra` varchar(50) NOT NULL,
+  `ape_trab` varchar(50) NOT NULL,
   `estado` varchar(25) NOT NULL,
   `id_sede` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `trabajador`
 --
 
-INSERT INTO `trabajador` (`id_trab`, `nom_tra`, `ape_tra`, `estado`, `id_sede`) VALUES
+INSERT INTO `trabajador` (`id_trab`, `nom_tra`, `ape_trab`, `estado`, `id_sede`) VALUES
 (1, 'Camila', 'Rojas Soto', 'Activo', 1),
 (2, 'Andrea', 'Perez Gomez', 'Activo', 1),
 (3, 'Julian', 'Mejia Marin', 'Activo', 2),
 (4, 'Sofia', 'Castillo Ruiz', 'Activo', 3),
 (5, 'Marcela', 'Henao Restrepo', 'Activo', 4),
 (6, 'Diana', 'Torres Melo', 'Activo', 5);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `trabajador_servicio`
+--
+
+CREATE TABLE `trabajador_servicio` (
+  `id_trab` int(11) NOT NULL,
+  `id_servicio` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `trabajador_servicio`
+--
+
+INSERT INTO `trabajador_servicio` (`id_trab`, `id_servicio`) VALUES
+(1, 1),
+(1, 2),
+(2, 1),
+(2, 7),
+(3, 3),
+(3, 4),
+(4, 5),
+(5, 6);
 
 --
 -- Índices para tablas volcadas
@@ -518,14 +544,14 @@ ALTER TABLE `fotospe`
 -- Indices de la tabla `fotosser`
 --
 ALTER TABLE `fotosser`
-  ADD PRIMARY KEY (`id_fotosser`);
+  ADD PRIMARY KEY (`id_fotosser`),
+  ADD KEY `fk_fotosser_servicio` (`id_servicio`);
 
 --
 -- Indices de la tabla `horario`
 --
 ALTER TABLE `horario`
-  ADD PRIMARY KEY (`id_hor`),
-  ADD KEY `fk_horario_trabajador` (`id_trab`);
+  ADD PRIMARY KEY (`id_hor`);
 
 --
 -- Indices de la tabla `peluqueria`
@@ -539,14 +565,16 @@ ALTER TABLE `peluqueria`
 ALTER TABLE `reserva`
   ADD PRIMARY KEY (`id_reserva`),
   ADD KEY `fk_reserva_cliente` (`id_cliente`),
-  ADD KEY `fk_reserva_sede` (`id_sede`);
+  ADD KEY `fk_reserva_sede` (`id_sede`),
+  ADD KEY `fk_reserva_rs` (`id_reserva_servicio`);
 
 --
 -- Indices de la tabla `reserva_servicio`
 --
 ALTER TABLE `reserva_servicio`
   ADD PRIMARY KEY (`id_reserva_servicio`),
-  ADD UNIQUE KEY `uq_reserva_servicio_item` (`id_reserva`,`id_servicio`),
+  ADD UNIQUE KEY `uq_rs_horario` (`id_hor`),
+  ADD UNIQUE KEY `uq_rs_fecha` (`fecha`),
   ADD KEY `fk_rs_servicio` (`id_servicio`),
   ADD KEY `fk_rs_trabajador` (`id_trab`);
 
@@ -562,8 +590,8 @@ ALTER TABLE `sede`
 --
 ALTER TABLE `servicio`
   ADD PRIMARY KEY (`id_servicio`),
-  ADD KEY `fk_servicio_categoria` (`id_categ`),
-  ADD KEY `fk_servicio_fotosser` (`id_fotosser`);
+  ADD KEY `fk_servicio_sede` (`id_sede`),
+  ADD KEY `fk_servicio_categoria` (`id_categ`);
 
 --
 -- Indices de la tabla `trabajador`
@@ -571,6 +599,13 @@ ALTER TABLE `servicio`
 ALTER TABLE `trabajador`
   ADD PRIMARY KEY (`id_trab`),
   ADD KEY `fk_trabajador_sede` (`id_sede`);
+
+--
+-- Indices de la tabla `trabajador_servicio`
+--
+ALTER TABLE `trabajador_servicio`
+  ADD PRIMARY KEY (`id_trab`,`id_servicio`),
+  ADD KEY `fk_ts_servicio` (`id_servicio`);
 
 --
 -- AUTO_INCREMENT de las tablas volcadas
@@ -677,23 +712,24 @@ ALTER TABLE `fotospe`
   ADD CONSTRAINT `fk_fotospe_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
 
 --
--- Filtros para la tabla `horario`
+-- Filtros para la tabla `fotosser`
 --
-ALTER TABLE `horario`
-  ADD CONSTRAINT `fk_horario_trabajador` FOREIGN KEY (`id_trab`) REFERENCES `trabajador` (`id_trab`) ON UPDATE CASCADE;
+ALTER TABLE `fotosser`
+  ADD CONSTRAINT `fk_fotosser_servicio` FOREIGN KEY (`id_servicio`) REFERENCES `servicio` (`id_servicio`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `reserva`
 --
 ALTER TABLE `reserva`
   ADD CONSTRAINT `fk_reserva_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id_cliente`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_reserva_rs` FOREIGN KEY (`id_reserva_servicio`) REFERENCES `reserva_servicio` (`id_reserva_servicio`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_reserva_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `reserva_servicio`
 --
 ALTER TABLE `reserva_servicio`
-  ADD CONSTRAINT `fk_rs_reserva` FOREIGN KEY (`id_reserva`) REFERENCES `reserva` (`id_reserva`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_rs_horario` FOREIGN KEY (`id_hor`) REFERENCES `horario` (`id_hor`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_rs_servicio` FOREIGN KEY (`id_servicio`) REFERENCES `servicio` (`id_servicio`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_rs_trabajador` FOREIGN KEY (`id_trab`) REFERENCES `trabajador` (`id_trab`) ON UPDATE CASCADE;
 
@@ -708,13 +744,20 @@ ALTER TABLE `sede`
 --
 ALTER TABLE `servicio`
   ADD CONSTRAINT `fk_servicio_categoria` FOREIGN KEY (`id_categ`) REFERENCES `categoria` (`id_categ`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_servicio_fotosser` FOREIGN KEY (`id_fotosser`) REFERENCES `fotosser` (`id_fotosser`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_servicio_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `trabajador`
 --
 ALTER TABLE `trabajador`
   ADD CONSTRAINT `fk_trabajador_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
+
+--
+-- Filtros para la tabla `trabajador_servicio`
+--
+ALTER TABLE `trabajador_servicio`
+  ADD CONSTRAINT `fk_ts_servicio` FOREIGN KEY (`id_servicio`) REFERENCES `servicio` (`id_servicio`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_ts_trabajador` FOREIGN KEY (`id_trab`) REFERENCES `trabajador` (`id_trab`) ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
