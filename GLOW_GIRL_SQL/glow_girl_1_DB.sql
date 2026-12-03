@@ -1,6 +1,6 @@
 -- =====================================================================
 -- DDL - DATA DEFINITION LANGUAGE
--- NUEVO MODELO RELACIONAL GLOW GIRL
+-- MODELO RELACIONAL GLOW GIRL
 -- =====================================================================
 
 DROP DATABASE IF EXISTS glow_girl;
@@ -15,6 +15,7 @@ USE glow_girl;
 -- =====================================================================
 -- 1. CATEGORIA
 -- =====================================================================
+
 CREATE TABLE Categoria (
     id_categ INT NOT NULL AUTO_INCREMENT,
     categoria VARCHAR(20) NOT NULL,
@@ -23,41 +24,9 @@ CREATE TABLE Categoria (
 
 
 -- =====================================================================
--- 2. FOTOSSER (FOTOS DE SERVICIOS)
+-- 2. PELUQUERIA
 -- =====================================================================
-CREATE TABLE Fotosser (
-    id_fotosser INT NOT NULL AUTO_INCREMENT,
-    fotosser VARCHAR(255) NOT NULL,
-    CONSTRAINT pk_fotosser PRIMARY KEY (id_fotosser)
-) ENGINE = InnoDB;
 
-
--- =====================================================================
--- 3. SERVICIO
--- =====================================================================
-CREATE TABLE Servicio (
-    id_servicio INT NOT NULL AUTO_INCREMENT,
-    servicio VARCHAR(30) NOT NULL,
-    precio_ser DECIMAL(10,2) NOT NULL,
-    durac_ser INT NOT NULL,
-    descripci VARCHAR(250) NOT NULL,
-    id_categ INT NOT NULL,
-    id_fotosser INT NOT NULL,
-    CONSTRAINT pk_servicio PRIMARY KEY (id_servicio),
-    CONSTRAINT fk_servicio_categoria FOREIGN KEY (id_categ)
-        REFERENCES Categoria (id_categ)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE,
-    CONSTRAINT fk_servicio_fotosser FOREIGN KEY (id_fotosser)
-        REFERENCES Fotosser (id_fotosser)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE
-) ENGINE = InnoDB;
-
-
--- =====================================================================
--- 4. PELUQUERIA
--- =====================================================================
 CREATE TABLE Peluqueria (
     id_peluqueria INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(50) NOT NULL,
@@ -66,8 +35,9 @@ CREATE TABLE Peluqueria (
 
 
 -- =====================================================================
--- 5. SEDE
+-- 3. SEDE
 -- =====================================================================
+
 CREATE TABLE Sede (
     id_sede INT NOT NULL AUTO_INCREMENT,
     id_peluqueria INT NOT NULL,
@@ -86,8 +56,9 @@ CREATE TABLE Sede (
 
 
 -- =====================================================================
--- 6. FOTOSPE (FOTOS DE SEDE)
+-- 4. FOTOS DE SEDE (FOTOSPE)
 -- =====================================================================
+
 CREATE TABLE Fotospe (
     id_fotospe INT NOT NULL AUTO_INCREMENT,
     fotos VARCHAR(255) NOT NULL,
@@ -101,12 +72,53 @@ CREATE TABLE Fotospe (
 
 
 -- =====================================================================
+-- 5. SERVICIO
+-- =====================================================================
+
+CREATE TABLE Servicio (
+    id_servicio INT NOT NULL AUTO_INCREMENT,
+    servicio VARCHAR(30) NOT NULL,
+    precio_ser DECIMAL(10,2) NOT NULL,
+    durac_ser INT NOT NULL,
+    descripci VARCHAR(250) NOT NULL,
+    id_sede INT NOT NULL,
+    id_categ INT NOT NULL,
+    CONSTRAINT pk_servicio PRIMARY KEY (id_servicio),
+    CONSTRAINT fk_servicio_sede FOREIGN KEY (id_sede)
+        REFERENCES Sede (id_sede)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_servicio_categoria FOREIGN KEY (id_categ)
+        REFERENCES Categoria (id_categ)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+
+-- =====================================================================
+-- 6. FOTOS DE SERVICIOS (FOTOSSER)
+-- =====================================================================
+
+CREATE TABLE Fotosser (
+    id_fotosser INT NOT NULL AUTO_INCREMENT,
+    fotosser VARCHAR(255) NOT NULL,
+    id_servicio INT NOT NULL,
+    CONSTRAINT pk_fotosser PRIMARY KEY (id_fotosser),
+    CONSTRAINT fk_fotosser_servicio FOREIGN KEY (id_servicio)
+        REFERENCES Servicio (id_servicio)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+
+-- =====================================================================
 -- 7. TRABAJADOR
 -- =====================================================================
+
 CREATE TABLE Trabajador (
     id_trab INT NOT NULL AUTO_INCREMENT,
     nom_tra VARCHAR(50) NOT NULL,
-    ape_tra VARCHAR(50) NOT NULL,
+    ape_trab VARCHAR(50) NOT NULL,
     estado VARCHAR(25) NOT NULL,
     id_sede INT NOT NULL,
     CONSTRAINT pk_trabajador PRIMARY KEY (id_trab),
@@ -118,26 +130,43 @@ CREATE TABLE Trabajador (
 
 
 -- =====================================================================
--- 8. HORARIO
+-- 8. RELACION TRABAJADOR - SERVICIO
 -- =====================================================================
-CREATE TABLE Horario (
-    id_hor INT NOT NULL AUTO_INCREMENT,
-    dia_sem INT NOT NULL,
-    hora_ini TIME NOT NULL,
-    horafin TIME NOT NULL,
-    estado VARCHAR(50) NOT NULL,
+
+CREATE TABLE Trabajador_Servicio (
     id_trab INT NOT NULL,
-    CONSTRAINT pk_horario PRIMARY KEY (id_hor),
-    CONSTRAINT fk_horario_trabajador FOREIGN KEY (id_trab)
+    id_servicio INT NOT NULL,
+    CONSTRAINT pk_trabajador_servicio
+        PRIMARY KEY (id_trab, id_servicio),
+    CONSTRAINT fk_ts_trabajador FOREIGN KEY (id_trab)
         REFERENCES Trabajador (id_trab)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_ts_servicio FOREIGN KEY (id_servicio)
+        REFERENCES Servicio (id_servicio)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
 ) ENGINE = InnoDB;
 
 
 -- =====================================================================
--- 9. CLIENTE
+-- 9. HORARIO
 -- =====================================================================
+
+CREATE TABLE Horario (
+    id_hor INT NOT NULL AUTO_INCREMENT,
+    dia_sem INT NOT NULL,
+    hora_ini TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+    estado VARCHAR(50) NOT NULL,
+    CONSTRAINT pk_horario PRIMARY KEY (id_hor)
+) ENGINE = InnoDB;
+
+
+-- =====================================================================
+-- 10. CLIENTE
+-- =====================================================================
+
 CREATE TABLE Cliente (
     id_cliente INT NOT NULL AUTO_INCREMENT,
     nom_clien VARCHAR(150) NOT NULL,
@@ -154,17 +183,50 @@ CREATE TABLE Cliente (
 
 
 -- =====================================================================
--- 10. RESERVA
+-- 11. RESERVA_SERVICIO
 -- =====================================================================
+
+CREATE TABLE Reserva_Servicio (
+    id_reserva_servicio INT NOT NULL AUTO_INCREMENT,
+    id_servicio INT NOT NULL,
+    id_trab INT NOT NULL,
+    id_hor INT NOT NULL,
+    fecha DATE NOT NULL,
+    valor_servicio DECIMAL(10,2) NOT NULL,
+    hora_ini TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+    CONSTRAINT pk_reserva_servicio PRIMARY KEY (id_reserva_servicio),
+    CONSTRAINT uq_rs_horario UNIQUE (id_hor),
+    CONSTRAINT uq_rs_fecha UNIQUE (fecha),
+    CONSTRAINT fk_rs_servicio FOREIGN KEY (id_servicio)
+        REFERENCES Servicio (id_servicio)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_rs_trabajador FOREIGN KEY (id_trab)
+        REFERENCES Trabajador (id_trab)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_rs_horario FOREIGN KEY (id_hor)
+        REFERENCES Horario (id_hor)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+
+-- =====================================================================
+-- 12. RESERVA
+-- =====================================================================
+
 CREATE TABLE Reserva (
     id_reserva INT NOT NULL AUTO_INCREMENT,
-    fecha DATE NOT NULL,
+    id_cliente INT NOT NULL,
+    id_sede INT NOT NULL,
+    id_reserva_servicio INT NOT NULL,
     hora_inicio TIME NOT NULL,
     hora_fin TIME NOT NULL,
     Valor_total DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    estado VARCHAR(30) NOT NULL,
-    id_cliente INT NOT NULL,
-    id_sede INT NOT NULL,
+    fecha DATE NOT NULL,
+    estado VARCHAR(35) NOT NULL,
     CONSTRAINT pk_reserva PRIMARY KEY (id_reserva),
     CONSTRAINT fk_reserva_cliente FOREIGN KEY (id_cliente)
         REFERENCES Cliente (id_cliente)
@@ -173,34 +235,9 @@ CREATE TABLE Reserva (
     CONSTRAINT fk_reserva_sede FOREIGN KEY (id_sede)
         REFERENCES Sede (id_sede)
         ON DELETE RESTRICT
-        ON UPDATE CASCADE
-) ENGINE = InnoDB;
-
-
--- =====================================================================
--- 11. RESERVA_SERVICIO
--- =====================================================================
-CREATE TABLE Reserva_Servicio (
-    id_reserva_servicio INT NOT NULL AUTO_INCREMENT,
-    id_reserva INT NOT NULL,
-    id_servicio INT NOT NULL,
-    id_trab INT NOT NULL,
-    valor_servicio DECIMAL(10,2) NOT NULL,
-    duracion INT NOT NULL,
-    hora_ini TIME NOT NULL,
-    hora_fin TIME NOT NULL,
-    CONSTRAINT pk_reserva_servicio PRIMARY KEY (id_reserva_servicio),
-    CONSTRAINT uq_reserva_servicio_item UNIQUE (id_reserva, id_servicio),
-    CONSTRAINT fk_rs_reserva FOREIGN KEY (id_reserva)
-        REFERENCES Reserva (id_reserva)
-        ON DELETE RESTRICT
         ON UPDATE CASCADE,
-    CONSTRAINT fk_rs_servicio FOREIGN KEY (id_servicio)
-        REFERENCES Servicio (id_servicio)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE,
-    CONSTRAINT fk_rs_trabajador FOREIGN KEY (id_trab)
-        REFERENCES Trabajador (id_trab)
+    CONSTRAINT fk_reserva_rs FOREIGN KEY (id_reserva_servicio)
+        REFERENCES Reserva_Servicio (id_reserva_servicio)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
 ) ENGINE = InnoDB;
@@ -209,6 +246,7 @@ CREATE TABLE Reserva_Servicio (
 -- =====================================================================
 -- INDICES PARA CONSULTAS FRECUENTES
 -- =====================================================================
+
 CREATE INDEX idx_sede_ciudad
 ON Sede (ciudad);
 
@@ -221,23 +259,19 @@ ON Cliente (ape_clie, nom_clien);
 CREATE INDEX idx_reserva_fecha
 ON Reserva (fecha);
 
+
 -- =====================================================================
 -- COMANDOS DE VERIFICACION Y DICCIONARIO DE DATOS
 -- =====================================================================
 
--- Mostrar todas las tablas
 SHOW TABLES;
 
--- Consultar estructura de Servicio
 DESCRIBE Servicio;
 
--- Consultar estructura de Reserva_Servicio
 SHOW CREATE TABLE Reserva_Servicio;
 
--- Consultar indices de Cliente
 SHOW INDEX FROM Cliente;
 
--- Consultar restricciones de la base de datos
 SELECT
     table_name,
     constraint_name,
