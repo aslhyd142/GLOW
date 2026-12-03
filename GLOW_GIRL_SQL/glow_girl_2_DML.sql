@@ -32,11 +32,11 @@ INSERT INTO Peluqueria (nombre) VALUES
 INSERT INTO Sede
 (id_peluqueria, nombre_sede, direccion, ciudad, hora_apertura, hora_cierre, estado)
 VALUES
-(1, 'Luxury Hair Norte', 'Calle 93 # 15-42', 'Bogota', '08:00:00.0000000', '20:00:00.0000000', 'Activa'),
-(2, 'Studio Elite Poblado', 'Cra. 43A # 10-21', 'Medellin', '09:00:00.0000000', '19:00:00.0000000', 'Activa'),
-(3, 'Sensacion Cali Centro', 'Calle 5 # 38-10', 'Cali', '08:30:00.0000000', '19:30:00.0000000', 'Activa'),
-(4, 'Caribe Lash Norte', 'Calle 72 # 54-21', 'Barranquilla', '09:00:00.0000000', '18:00:00.0000000', 'Activa'),
-(5, 'Encanto Estetica Centro', 'Cra. 7 # 22-14', 'Pereira', '08:00:00.0000000', '19:00:00.0000000', 'Activa');
+(1, 'Luxury Hair Norte', 'Calle 93 # 15-42', 'Bogota', '08:00:00', '20:00:00', 'Active'),
+(2, 'Studio Elite Poblado', 'Cra. 43A # 10-21', 'Medellin', '09:00:00', '19:00:00', 'Activa'),
+(3, 'Sensacion Cali Centro', 'Calle 5 # 38-10', 'Cali', '08:30:00', '19:30:00', 'Activa'),
+(4, 'Caribe Lash Norte', 'Calle 72 # 54-21', 'Barranquilla', '09:00:00', '18:00:00', 'Activa'),
+(5, 'Encanto Estetica Centro', 'Cra. 7 # 22-14', 'Pereira', '08:00:00', '19:00:00', 'Activa');
 
 
 -- 4. Fotospe
@@ -50,15 +50,15 @@ INSERT INTO Fotospe (fotos, id_sede) VALUES
 
 -- 5. Servicio
 INSERT INTO Servicio
-(servicio, precio_ser, durac_ser, descripci, id_sede, id_categ)
+(servicio, precio_ser, durac_ser, id_categ)
 VALUES
-('Corte Moderno', 50000.00, 50, 'Corte de cabello y blower', 1, 1),
-('Balayage Premium', 250000.00, 180, 'Iluminacion y coloracion', 1, 1),
-('Manicure Semi', 35000.00, 60, 'Esmaltado semipermanente', 2, 2),
-('Unas Acrilicas', 95000.00, 120, 'Aplicacion de unas acrilicas', 2, 2),
-('Pestanas Pelo a Pelo', 90000.00, 90, 'Extension pelo a pelo', 3, 3),
-('Limpieza Facial', 120000.00, 75, 'Limpieza e hidratacion facial', 4, 4),
-('Maquillaje Social', 80000.00, 60, 'Maquillaje para eventos', 5, 5);
+('Corte Moderno', 50000.00, 50, 1),
+('Balayage Premium', 250000.00, 180, 1),
+('Manicure Semi', 35000.00, 60, 2),
+('Unas Acrilicas', 95000.00, 120, 2),
+('Pestanas Pelo a Pelo', 90000.00, 90, 3),
+('Limpieza Facial', 120000.00, 75, 4),
+('Maquillaje Social', 80000.00, 60, 5);
 
 
 -- 6. Fotosser
@@ -100,13 +100,13 @@ VALUES
 
 -- 9. Horario
 INSERT INTO Horario
-(dia_sem, hora_ini, hora_fin, estado)
+(fecha, hora_ini, hora_fin, estado)
 VALUES
-(2, '08:00:00.0000000', '17:00:00.0000000', 'Disponible'),
-(3, '09:00:00.0000000', '18:00:00.0000000', 'Disponible'),
-(4, '09:00:00.0000000', '19:00:00.0000000', 'Disponible'),
-(5, '10:00:00.0000000', '19:00:00.0000000', 'Disponible'),
-(6, '08:00:00.0000000', '16:00:00.0000000', 'Disponible');
+('2026-11-25', '10:00:00', '10:50:00', 'Disponible'),
+('2026-11-26', '14:30:00', '15:30:00', 'Disponible'),
+('2026-11-27', '09:00:00', '10:30:00', 'Disponible'),
+('2026-11-28', '16:00:00', '19:00:00', 'Disponible'),
+('2026-11-29', '08:00:00', '09:15:00', 'Disponible');
 
 
 -- 10. Cliente
@@ -120,24 +120,24 @@ VALUES
 ('Valentina', 'Herrera', '1005005005', '3045556677', 'val@correo.com', 'CE');
 
 
--- 11. Reserva_Servicio
-INSERT INTO Reserva_Servicio
-(id_servicio, id_trab, id_hor, fecha, valor_servicio, hora_ini, hora_fin)
-VALUES
-(1, 1, 1, '2026-11-25', 50000.00, '10:00:00.0000000', '10:50:00.0000000'),
-(3, 3, 2, '2026-11-26', 35000.00, '14:30:00.0000000', '15:30:00.0000000'),
-(5, 4, 3, '2026-11-27', 90000.00, '09:00:00.0000000', '10:30:00.0000000'),
-(2, 1, 4, '2026-11-28', 250000.00, '16:00:00.0000000', '19:00:00.0000000');
-
-
--- 12. Reserva
+-- 11. Reserva
 INSERT INTO Reserva
-(id_cliente, id_sede, id_reserva_servicio, hora_inicio, hora_fin, Valor_total, fecha, estado)
+(id_cliente, id_sede, Valor_total, fecha, estado)
 VALUES
-(1, 1, 1, '10:00:00.0000000', '10:50:00.0000000', 50000.00, '2026-11-25', 'Finalizada'),
-(2, 2, 2, '14:30:00.0000000', '15:30:00.0000000', 35000.00, '2026-11-26', 'Confirmada'),
-(3, 3, 3, '09:00:00.0000000', '10:30:00.0000000', 90000.00, '2026-11-27', 'Pendiente'),
-(4, 1, 4, '16:00:00.0000000', '19:00:00.0000000', 250000.00, '2026-11-28', 'Cancelada');
+(1, 1, 50000.00, '2026-11-25', 'Finalizada'),
+(2, 2, 35000.00, '2026-11-26', 'Confirmada'),
+(3, 3, 90000.00, '2026-11-27', 'Pendiente'),
+(4, 1, 250000.00, '2026-11-28', 'Cancelada');
+
+
+-- 12. Reserva_Servicio
+INSERT INTO Reserva_Servicio
+(id_servicio, id_trab, id_reserva, id_hor, valor_servicio)
+VALUES
+(1, 1, 1, 1, 50000.00),
+(3, 3, 2, 2, 35000.00),
+(5, 4, 3, 3, 90000.00),
+(2, 1, 4, 4, 250000.00);
 
 
 -- ---------------------------------------------------------------------
@@ -176,7 +176,7 @@ AND tipodoc IN ('CC', 'TI', 'CE');
 -- ---------------------------------------------------------------------
 
 -- 3. INNER JOIN MULTIPLE:
--- Reservas con cliente, peluqueria, sede, servicio y especialista
+-- Reservas con cliente, peluqueria, sede, servicio, especialista y horario
 SELECT
     r.id_reserva,
     r.fecha,
@@ -186,8 +186,8 @@ SELECT
     se.ciudad,
     s.servicio,
     CONCAT(t.nom_tra, ' ', t.ape_trab) AS especialista,
-    rs.hora_ini,
-    rs.hora_fin,
+    h.hora_ini,
+    h.hora_fin,
     r.estado AS estado_reserva
 FROM Reserva r
 INNER JOIN Cliente cl
@@ -197,11 +197,13 @@ INNER JOIN Sede se
 INNER JOIN Peluqueria pe
     ON se.id_peluqueria = pe.id_peluqueria
 INNER JOIN Reserva_Servicio rs
-    ON r.id_reserva_servicio = rs.id_reserva_servicio
+    ON r.id_reserva = rs.id_reserva
 INNER JOIN Servicio s
     ON rs.id_servicio = s.id_servicio
 INNER JOIN Trabajador t
-    ON rs.id_trab = t.id_trab;
+    ON rs.id_trab = t.id_trab
+INNER JOIN Horario h
+    ON rs.id_hor = h.id_hor;
 
 
 -- 4. LEFT JOIN + GROUP BY + COUNT + AVG + HAVING
@@ -290,13 +292,13 @@ WHERE id_hor = 1;
 
 
 -- 8. DELETE:
--- Eliminar primero la reserva y luego su detalle en Reserva_Servicio
+-- Eliminar primero el detalle y luego la reserva cancelada
+DELETE FROM Reserva_Servicio
+WHERE id_reserva = 4;
+
 DELETE FROM Reserva
 WHERE id_reserva = 4
 AND estado = 'Cancelada';
-
-DELETE FROM Reserva_Servicio
-WHERE id_reserva_servicio = 4;
 
 
 -- 9. TRANSACCION CON ROLLBACK:
@@ -323,7 +325,7 @@ WHERE id_hor = 2;
 START TRANSACTION;
 
 UPDATE Sede
-SET hora_cierre = '21:00:00.0000000'
+SET hora_cierre = '21:00:00'
 WHERE id_sede = 1;
 
 COMMIT;
@@ -544,7 +546,7 @@ CALL sp_registrar_cuenta_glow('Aslhy_Diaz', 'aslhydiaz@correo.com', 'Glow2026', 
 CALL sp_registrar_cuenta_glow('Julieth_Quevedo', 'juliethquevedo@correo.com', 'Glow2026', 'SALON_MANAGER', NULL);
 
 -- 3) Especialista de belleza
-CALL sp_registrar_cuenta_glow('camila_rojas', 'camila.rojas@correo.com', 'Especialista2026', 'ESPECIALISTA', NULL);
+CALL sp_registrar_cuenta_glow('camila_rojas', 'camila.rojas@correo.com', 'Glow2026', 'ESPECIALISTA', NULL);
 
 SELECT id_cuenta, usuario_login, rol, salt, password_hash FROM Cuenta_Acceso;
 
