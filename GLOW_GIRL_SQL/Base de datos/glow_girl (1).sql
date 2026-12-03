@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.3
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 03-12-2026 a las 04:22:08
--- Versión del servidor: 10.11.16-MariaDB
--- Versión de PHP: 8.5.12
+-- Tiempo de generación: 03-12-2026 a las 21:41:06
+-- Versión del servidor: 10.4.32-MariaDB
+-- Versión de PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -217,10 +217,10 @@ CREATE TABLE `cuenta_acceso` (
 --
 
 INSERT INTO `cuenta_acceso` (`id_cuenta`, `id_cliente`, `usuario_login`, `correo`, `password_hash`, `salt`, `rol`, `activo`, `intentos_fallidos`, `bloqueado`, `ultimo_acceso`, `fecha_creacion`) VALUES
-(1, 1, 'ana_gomez', 'ana@correo.com', '1c5825bd223ee83bbbff7be3a8f20c69a0715549ddaa4ae335f9b4edfa8ceff0', 'b2d48f86d83a49ee1b442393f954ab6a', 'CLIENTE', 1, 0, 0, NULL, '2026-12-02 22:19:20'),
-(2, NULL, 'Aslhy_Diaz', 'aslhydiaz@correo.com', '75f51bba5d189044de786ff239e209d35b3be80673f0d748d8d92a928104f80a', 'bd162af213e60393f50e0abb83f4b02a', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-02 22:19:20'),
-(3, NULL, 'Julieth_Quevedo', 'juliethquevedo@correo.com', '55ae2df40e6bc87aae83aba06d85bbfc000f97165b7b32e7959c644fa4dca2e7', '4c1beb0b4697de2d30e9686eea1adbf2', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-02 22:19:20'),
-(4, NULL, 'camila_rojas', 'camila.rojas@correo.com', '5c1138163acd9baa1d31906c19146d2eb431358430a8b682cd24a92bd5b5001d', '3eb50c87a819ac03e248aabe30213111', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-02 22:19:20');
+(1, 1, 'ana_gomez', 'ana@correo.com', '6f56a5c0df298948aba8ed9fd2f3611755171fef98e182dec82e709cc75dc8e6', '57440754225ca17851db846d0f2967d2', 'CLIENTE', 1, 0, 0, NULL, '2026-12-03 15:40:28'),
+(2, NULL, 'Aslhy_Diaz', 'aslhydiaz@correo.com', 'c2c41e5a15b15da72e2ae4d54d364028f54a01a8147144de58da05eaf55860d6', '83f04aa945b06aad7856f124ec7873c5', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-03 15:40:28'),
+(3, NULL, 'Julieth_Quevedo', 'juliethquevedo@correo.com', '2b95d8b85841e1bdb05d0b8537f92d5e8fb5f329a7a4eee048f4f94d7bf4d532', 'b89979735a09abc910fb21d531cdea33', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-03 15:40:28'),
+(4, NULL, 'camila_rojas', 'camila.rojas@correo.com', '6903fb537d26d31db3fd02b0e27b689606461df653e66c83b93c0ad364d5f508', '3f219e8e73f3be185da15a7e112678ac', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-03 15:40:28');
 
 --
 -- Disparadores `cuenta_acceso`
@@ -296,7 +296,7 @@ INSERT INTO `fotosser` (`id_fotosser`, `fotosser`, `id_servicio`) VALUES
 
 CREATE TABLE `horario` (
   `id_hor` int(11) NOT NULL,
-  `dia_sem` int(11) NOT NULL,
+  `fecha` date NOT NULL,
   `hora_ini` time NOT NULL,
   `hora_fin` time NOT NULL,
   `estado` varchar(50) NOT NULL
@@ -306,12 +306,12 @@ CREATE TABLE `horario` (
 -- Volcado de datos para la tabla `horario`
 --
 
-INSERT INTO `horario` (`id_hor`, `dia_sem`, `hora_ini`, `hora_fin`, `estado`) VALUES
-(1, 2, '08:00:00', '17:00:00', 'Disponible'),
-(2, 3, '09:00:00', '18:00:00', 'Disponible'),
-(3, 4, '09:00:00', '19:00:00', 'Disponible'),
-(4, 5, '10:00:00', '19:00:00', 'Disponible'),
-(5, 6, '08:00:00', '16:00:00', 'Disponible');
+INSERT INTO `horario` (`id_hor`, `fecha`, `hora_ini`, `hora_fin`, `estado`) VALUES
+(1, '2026-11-25', '10:00:00', '10:50:00', 'Disponible'),
+(2, '2026-11-26', '14:30:00', '15:30:00', 'Disponible'),
+(3, '2026-11-27', '09:00:00', '10:30:00', 'Disponible'),
+(4, '2026-11-28', '16:00:00', '19:00:00', 'Disponible'),
+(5, '2026-11-29', '08:00:00', '09:15:00', 'Disponible');
 
 -- --------------------------------------------------------
 
@@ -345,9 +345,6 @@ CREATE TABLE `reserva` (
   `id_reserva` int(11) NOT NULL,
   `id_cliente` int(11) NOT NULL,
   `id_sede` int(11) NOT NULL,
-  `id_reserva_servicio` int(11) NOT NULL,
-  `hora_inicio` time NOT NULL,
-  `hora_fin` time NOT NULL,
   `Valor_total` decimal(10,2) NOT NULL DEFAULT 0.00,
   `fecha` date NOT NULL,
   `estado` varchar(35) NOT NULL
@@ -357,11 +354,11 @@ CREATE TABLE `reserva` (
 -- Volcado de datos para la tabla `reserva`
 --
 
-INSERT INTO `reserva` (`id_reserva`, `id_cliente`, `id_sede`, `id_reserva_servicio`, `hora_inicio`, `hora_fin`, `Valor_total`, `fecha`, `estado`) VALUES
-(1, 1, 1, 1, '10:00:00', '10:50:00', 50000.00, '2026-11-25', 'Finalizada'),
-(2, 2, 2, 2, '14:30:00', '15:30:00', 35000.00, '2026-11-26', 'Confirmada'),
-(3, 3, 3, 3, '09:00:00', '10:30:00', 90000.00, '2026-11-27', 'Pendiente'),
-(4, 4, 1, 4, '16:00:00', '19:00:00', 250000.00, '2026-11-28', 'Cancelada');
+INSERT INTO `reserva` (`id_reserva`, `id_cliente`, `id_sede`, `Valor_total`, `fecha`, `estado`) VALUES
+(1, 1, 1, 50000.00, '2026-11-25', 'Finalizada'),
+(2, 2, 2, 35000.00, '2026-11-26', 'Confirmada'),
+(3, 3, 3, 90000.00, '2026-11-27', 'Pendiente'),
+(4, 4, 1, 250000.00, '2026-11-28', 'Cancelada');
 
 -- --------------------------------------------------------
 
@@ -373,22 +370,20 @@ CREATE TABLE `reserva_servicio` (
   `id_reserva_servicio` int(11) NOT NULL,
   `id_servicio` int(11) NOT NULL,
   `id_trab` int(11) NOT NULL,
+  `id_reserva` int(11) NOT NULL,
   `id_hor` int(11) NOT NULL,
-  `fecha` date NOT NULL,
-  `valor_servicio` decimal(10,2) NOT NULL,
-  `hora_ini` time NOT NULL,
-  `hora_fin` time NOT NULL
+  `valor_servicio` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `reserva_servicio`
 --
 
-INSERT INTO `reserva_servicio` (`id_reserva_servicio`, `id_servicio`, `id_trab`, `id_hor`, `fecha`, `valor_servicio`, `hora_ini`, `hora_fin`) VALUES
-(1, 1, 1, 1, '2026-11-25', 50000.00, '10:00:00', '10:50:00'),
-(2, 3, 3, 2, '2026-11-26', 35000.00, '14:30:00', '15:30:00'),
-(3, 5, 4, 3, '2026-11-27', 90000.00, '09:00:00', '10:30:00'),
-(4, 2, 1, 4, '2026-11-28', 250000.00, '16:00:00', '19:00:00');
+INSERT INTO `reserva_servicio` (`id_reserva_servicio`, `id_servicio`, `id_trab`, `id_reserva`, `id_hor`, `valor_servicio`) VALUES
+(1, 1, 1, 1, 1, 50000.00),
+(2, 3, 3, 2, 2, 35000.00),
+(3, 5, 4, 3, 3, 90000.00),
+(4, 2, 1, 4, 4, 250000.00);
 
 -- --------------------------------------------------------
 
@@ -429,8 +424,6 @@ CREATE TABLE `servicio` (
   `servicio` varchar(30) NOT NULL,
   `precio_ser` decimal(10,2) NOT NULL,
   `durac_ser` int(11) NOT NULL,
-  `descripci` varchar(250) NOT NULL,
-  `id_sede` int(11) NOT NULL,
   `id_categ` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -438,14 +431,14 @@ CREATE TABLE `servicio` (
 -- Volcado de datos para la tabla `servicio`
 --
 
-INSERT INTO `servicio` (`id_servicio`, `servicio`, `precio_ser`, `durac_ser`, `descripci`, `id_sede`, `id_categ`) VALUES
-(1, 'Corte Moderno', 50000.00, 50, 'Corte de cabello y blower', 1, 1),
-(2, 'Balayage Premium', 250000.00, 180, 'Iluminacion y coloracion', 1, 1),
-(3, 'Manicure Semi', 35000.00, 60, 'Esmaltado semipermanente', 2, 2),
-(4, 'Unas Acrilicas', 95000.00, 120, 'Aplicacion de unas acrilicas', 2, 2),
-(5, 'Pestanas Pelo a Pelo', 90000.00, 90, 'Extension pelo a pelo', 3, 3),
-(6, 'Limpieza Facial', 120000.00, 75, 'Limpieza e hidratacion facial', 4, 4),
-(7, 'Maquillaje Social', 80000.00, 60, 'Maquillaje para eventos', 5, 5);
+INSERT INTO `servicio` (`id_servicio`, `servicio`, `precio_ser`, `durac_ser`, `id_categ`) VALUES
+(1, 'Corte Moderno', 50000.00, 50, 1),
+(2, 'Balayage Premium', 250000.00, 180, 1),
+(3, 'Manicure Semi', 35000.00, 60, 2),
+(4, 'Unas Acrilicas', 95000.00, 120, 2),
+(5, 'Pestanas Pelo a Pelo', 90000.00, 90, 3),
+(6, 'Limpieza Facial', 120000.00, 75, 4),
+(7, 'Maquillaje Social', 80000.00, 60, 5);
 
 -- --------------------------------------------------------
 
@@ -565,8 +558,7 @@ ALTER TABLE `peluqueria`
 ALTER TABLE `reserva`
   ADD PRIMARY KEY (`id_reserva`),
   ADD KEY `fk_reserva_cliente` (`id_cliente`),
-  ADD KEY `fk_reserva_sede` (`id_sede`),
-  ADD KEY `fk_reserva_rs` (`id_reserva_servicio`);
+  ADD KEY `fk_reserva_sede` (`id_sede`);
 
 --
 -- Indices de la tabla `reserva_servicio`
@@ -574,9 +566,9 @@ ALTER TABLE `reserva`
 ALTER TABLE `reserva_servicio`
   ADD PRIMARY KEY (`id_reserva_servicio`),
   ADD UNIQUE KEY `uq_rs_horario` (`id_hor`),
-  ADD UNIQUE KEY `uq_rs_fecha` (`fecha`),
   ADD KEY `fk_rs_servicio` (`id_servicio`),
-  ADD KEY `fk_rs_trabajador` (`id_trab`);
+  ADD KEY `fk_rs_trabajador` (`id_trab`),
+  ADD KEY `fk_rs_reserva` (`id_reserva`);
 
 --
 -- Indices de la tabla `sede`
@@ -590,7 +582,6 @@ ALTER TABLE `sede`
 --
 ALTER TABLE `servicio`
   ADD PRIMARY KEY (`id_servicio`),
-  ADD KEY `fk_servicio_sede` (`id_sede`),
   ADD KEY `fk_servicio_categoria` (`id_categ`);
 
 --
@@ -722,7 +713,6 @@ ALTER TABLE `fotosser`
 --
 ALTER TABLE `reserva`
   ADD CONSTRAINT `fk_reserva_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `cliente` (`id_cliente`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_reserva_rs` FOREIGN KEY (`id_reserva_servicio`) REFERENCES `reserva_servicio` (`id_reserva_servicio`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_reserva_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
 
 --
@@ -730,6 +720,7 @@ ALTER TABLE `reserva`
 --
 ALTER TABLE `reserva_servicio`
   ADD CONSTRAINT `fk_rs_horario` FOREIGN KEY (`id_hor`) REFERENCES `horario` (`id_hor`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_rs_reserva` FOREIGN KEY (`id_reserva`) REFERENCES `reserva` (`id_reserva`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_rs_servicio` FOREIGN KEY (`id_servicio`) REFERENCES `servicio` (`id_servicio`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_rs_trabajador` FOREIGN KEY (`id_trab`) REFERENCES `trabajador` (`id_trab`) ON UPDATE CASCADE;
 
@@ -743,8 +734,7 @@ ALTER TABLE `sede`
 -- Filtros para la tabla `servicio`
 --
 ALTER TABLE `servicio`
-  ADD CONSTRAINT `fk_servicio_categoria` FOREIGN KEY (`id_categ`) REFERENCES `categoria` (`id_categ`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_servicio_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_servicio_categoria` FOREIGN KEY (`id_categ`) REFERENCES `categoria` (`id_categ`) ON UPDATE CASCADE;
 
 --
 -- Filtros para la tabla `trabajador`

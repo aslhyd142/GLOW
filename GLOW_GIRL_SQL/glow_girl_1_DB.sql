@@ -80,14 +80,8 @@ CREATE TABLE Servicio (
     servicio VARCHAR(30) NOT NULL,
     precio_ser DECIMAL(10,2) NOT NULL,
     durac_ser INT NOT NULL,
-    descripci VARCHAR(250) NOT NULL,
-    id_sede INT NOT NULL,
     id_categ INT NOT NULL,
     CONSTRAINT pk_servicio PRIMARY KEY (id_servicio),
-    CONSTRAINT fk_servicio_sede FOREIGN KEY (id_sede)
-        REFERENCES Sede (id_sede)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE,
     CONSTRAINT fk_servicio_categoria FOREIGN KEY (id_categ)
         REFERENCES Categoria (id_categ)
         ON DELETE RESTRICT
@@ -155,7 +149,7 @@ CREATE TABLE Trabajador_Servicio (
 
 CREATE TABLE Horario (
     id_hor INT NOT NULL AUTO_INCREMENT,
-    dia_sem INT NOT NULL,
+    fecha DATE NOT NULL,
     hora_ini TIME NOT NULL,
     hora_fin TIME NOT NULL,
     estado VARCHAR(50) NOT NULL,
@@ -183,47 +177,13 @@ CREATE TABLE Cliente (
 
 
 -- =====================================================================
--- 11. RESERVA_SERVICIO
--- =====================================================================
-
-CREATE TABLE Reserva_Servicio (
-    id_reserva_servicio INT NOT NULL AUTO_INCREMENT,
-    id_servicio INT NOT NULL,
-    id_trab INT NOT NULL,
-    id_hor INT NOT NULL,
-    fecha DATE NOT NULL,
-    valor_servicio DECIMAL(10,2) NOT NULL,
-    hora_ini TIME NOT NULL,
-    hora_fin TIME NOT NULL,
-    CONSTRAINT pk_reserva_servicio PRIMARY KEY (id_reserva_servicio),
-    CONSTRAINT uq_rs_horario UNIQUE (id_hor),
-    CONSTRAINT uq_rs_fecha UNIQUE (fecha),
-    CONSTRAINT fk_rs_servicio FOREIGN KEY (id_servicio)
-        REFERENCES Servicio (id_servicio)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE,
-    CONSTRAINT fk_rs_trabajador FOREIGN KEY (id_trab)
-        REFERENCES Trabajador (id_trab)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE,
-    CONSTRAINT fk_rs_horario FOREIGN KEY (id_hor)
-        REFERENCES Horario (id_hor)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE
-) ENGINE = InnoDB;
-
-
--- =====================================================================
--- 12. RESERVA
+-- 11. RESERVA
 -- =====================================================================
 
 CREATE TABLE Reserva (
     id_reserva INT NOT NULL AUTO_INCREMENT,
     id_cliente INT NOT NULL,
     id_sede INT NOT NULL,
-    id_reserva_servicio INT NOT NULL,
-    hora_inicio TIME NOT NULL,
-    hora_fin TIME NOT NULL,
     Valor_total DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     fecha DATE NOT NULL,
     estado VARCHAR(35) NOT NULL,
@@ -235,9 +195,37 @@ CREATE TABLE Reserva (
     CONSTRAINT fk_reserva_sede FOREIGN KEY (id_sede)
         REFERENCES Sede (id_sede)
         ON DELETE RESTRICT
+        ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+
+-- =====================================================================
+-- 12. RESERVA_SERVICIO
+-- =====================================================================
+
+CREATE TABLE Reserva_Servicio (
+    id_reserva_servicio INT NOT NULL AUTO_INCREMENT,
+    id_servicio INT NOT NULL,
+    id_trab INT NOT NULL,
+    id_reserva INT NOT NULL,
+    id_hor INT NOT NULL,
+    valor_servicio DECIMAL(10,2) NOT NULL,
+    CONSTRAINT pk_reserva_servicio PRIMARY KEY (id_reserva_servicio),
+    CONSTRAINT uq_rs_horario UNIQUE (id_hor),
+    CONSTRAINT fk_rs_servicio FOREIGN KEY (id_servicio)
+        REFERENCES Servicio (id_servicio)
+        ON DELETE RESTRICT
         ON UPDATE CASCADE,
-    CONSTRAINT fk_reserva_rs FOREIGN KEY (id_reserva_servicio)
-        REFERENCES Reserva_Servicio (id_reserva_servicio)
+    CONSTRAINT fk_rs_trabajador FOREIGN KEY (id_trab)
+        REFERENCES Trabajador (id_trab)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_rs_reserva FOREIGN KEY (id_reserva)
+        REFERENCES Reserva (id_reserva)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_rs_horario FOREIGN KEY (id_hor)
+        REFERENCES Horario (id_hor)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
 ) ENGINE = InnoDB;
