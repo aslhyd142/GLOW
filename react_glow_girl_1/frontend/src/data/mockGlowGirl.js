@@ -1,0 +1,105 @@
+export const mockCategoriesGG = [
+  { id_categ: 1, categoria: 'Peluqueria' },
+  { id_categ: 2, categoria: 'Nails' },
+  { id_categ: 3, categoria: 'Lashista' },
+  { id_categ: 4, categoria: 'Skincare' },
+  { id_categ: 5, categoria: 'Makeup' },
+];
+
+export const mockSedesGG = [
+  {
+    id_sede: 1,
+    id_peluqueria: 1,
+    nombre_sede: 'Glow Girl Chapinero',
+    direccion: 'Cra. 13 # 63-20',
+    ciudad: 'Bogotá',
+    departamento: 'bogota',
+    hora_apertura: '08:30:00',
+    hora_cierre: '19:30:00',
+    estado: 'Activa',
+  },
+  {
+    id_sede: 2,
+    id_peluqueria: 1,
+    nombre_sede: 'Glow Girl Salitre',
+    direccion: 'Av. Esperanza # 68D-30',
+    ciudad: 'Bogotá',
+    departamento: 'bogota',
+    hora_apertura: '09:00:00',
+    hora_cierre: '20:00:00',
+    estado: 'Activa',
+  },
+];
+
+export const mockServiciosGG = [
+  {
+    id: 1,
+    id_servicio: 1,
+    nombre: 'Cepillado y ondas suaves',
+    servicio: 'Cepillado y ondas suaves',
+    categoria: 'Peluqueria',
+    id_categ: 1,
+    sede: 'Glow Girl Chapinero',
+    id_sede: 1,
+    ciudad: 'Bogotá',
+    precio: 55000,
+    precio_ser: 55000.0,
+    duracion: 60,
+    durac_ser: 60,
+    descripcion: 'Secado con protección térmica y peinado duradero.',
+  },
+  {
+    id: 2,
+    id_servicio: 2,
+    nombre: 'Hidratación facial iluminadora',
+    servicio: 'Hidratación facial iluminadora',
+    categoria: 'Skincare',
+    id_categ: 4,
+    sede: 'Glow Girl Salitre',
+    id_sede: 2,
+    ciudad: 'Bogotá',
+    precio: 110000,
+    precio_ser: 110000.0,
+    duracion: 75,
+    durac_ser: 75,
+    descripcion: 'Limpieza suave, serum hidratante y masaje relajante.',
+  },
+];
+
+export const mockReservasGG = [
+  {
+    id: 1,
+    id_reserva: 1,
+    servicio: 'Cepillado y ondas suaves',
+    sede: 'Glow Girl Chapinero',
+    fecha: '2026-12-10',
+    horaInicio: '11:00:00',
+    horaFin: '12:00:00',
+    especialista: 'Valeria Mendoza',
+    cliente: 'Mariana López',
+    total: 55000,
+    estado: 'Confirmada',
+    esProxima: 1,
+    realizada: 0,
+  },
+  {
+    id: 2,
+    id_reserva: 2,
+    servicio: 'Hidratación facial iluminadora',
+    sede: 'Glow Girl Salitre',
+    fecha: '2026-11-18',
+    horaInicio: '14:00:00',
+    horaFin: '15:15:00',
+    especialista: 'Natalia Pardo',
+    cliente: 'Mariana López',
+    total: 110000,
+    estado: 'Finalizada',
+    esProxima: 0,
+    realizada: 1,
+  },
+];
+
+export const mockHorariosEspecialistaGG = [
+  { value: '2026-12-10|09:00|10:00', label: '2026-12-10 · 09:00 - 10:00' },
+  { value: '2026-12-10|10:30|11:30', label: '2026-12-10 · 10:30 - 11:30' },
+];

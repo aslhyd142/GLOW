@@ -1,27 +1,67 @@
 /**
- * Define las URLs (endpoints) relacionadas con autenticacion
- * las conecta con su funcion controladora correspondiente
+ * Define las URLs (endpoints) de Glow Girl en un solo archivo
+ * y las conecta con las funciones de auth.controller.js
  */
 
-//framework del servidor
 const express = require('express');
-//Router in mini servidor de rutas que
-//despues se montan en server.js
-//con una app.use(api/auth), authRoutes
 const router = express.Router();
 
-//Funciones controladas con la logica real de cada endpoint
-const { login, perfil, register } = require('../controllers/auth.controller');
-//middleware que protege rutas exigiendo un token jwt valido
-const verifyToken = require('../middlewares/verificarToken');
-//post /api/auth/login = iniciar sesion (ruta publica)
-router.post('/login', login);
-router.post('/register', register);
+// Controlador unificado de Glow Girl
+const ctrl = require('../controllers/auth.controller');
 
-//GET api/auth/perfil = devuelve los datos de usuario logueado
-//ruta protegida pasa primero por el verificarToken
-router.get('/perfil', verifyToken,perfil) ;
+// Middleware que protege rutas exigiendo un token JWT valido
+const verifyToken = require('../middlewares/verificarToken');
+
+// Rutas publicas
+router.post('/login', ctrl.login);
+router.post('/register', ctrl.register);
+
+// Perfil y resumen del dashboard
+router.get('/perfil', verifyToken, ctrl.perfil);
+router.get('/dashboard', verifyToken, ctrl.resumenDashboard);
+
+// Usuarios (Activar / Desactivar / CRUD)
+router.get('/usuarios', verifyToken, ctrl.listarUsuarios);
+router.post('/usuarios', verifyToken, ctrl.crearUsuario);
+router.put('/usuarios/:id', verifyToken, ctrl.actualizarUsuario);
+router.patch('/usuarios/:id/estado', verifyToken, ctrl.cambiarEstadoUsuario);
+router.delete('/usuarios/:id', verifyToken, ctrl.eliminarUsuario);
+
+// Categorias
+router.get('/categorias', verifyToken, ctrl.listarCategorias);
+router.post('/categorias', verifyToken, ctrl.crearCategoria);
+router.put('/categorias/:id', verifyToken, ctrl.actualizarCategoria);
+router.delete('/categorias/:id', verifyToken, ctrl.eliminarCategoria);
+
+// Servicios
+router.get('/servicios', verifyToken, ctrl.listarServicios);
+router.post('/servicios', verifyToken, ctrl.crearServicio);
+router.put('/servicios/:id', verifyToken, ctrl.actualizarServicio);
+router.delete('/servicios/:id', verifyToken, ctrl.eliminarServicio);
+
+// Sedes
+router.get('/sedes', verifyToken, ctrl.listarSedes);
+router.post('/sedes', verifyToken, ctrl.crearSede);
+router.put('/sedes/:id', verifyToken, ctrl.actualizarSede);
+router.patch('/sedes/:id/estado', verifyToken, ctrl.cambiarEstadoSede);
+router.delete('/sedes/:id', verifyToken, ctrl.eliminarSede);
+
+// Especialistas
+router.get('/especialistas', verifyToken, ctrl.listarEspecialistas);
+router.post('/especialistas', verifyToken, ctrl.crearEspecialista);
+router.put('/especialistas/:id', verifyToken, ctrl.actualizarEspecialista);
+router.patch('/especialistas/:id/estado', verifyToken, ctrl.cambiarEstadoEspecialista);
+router.delete('/especialistas/:id', verifyToken, ctrl.eliminarEspecialista);
+
+// Horarios y Reservas
+router.get('/horarios', verifyToken, ctrl.listarHorarios);
+router.post('/horarios', verifyToken, ctrl.crearHorario);
+router.delete('/horarios/:id', verifyToken, ctrl.eliminarHorario);
+
+router.get('/reservas', verifyToken, ctrl.listarReservas);
+router.post('/reservas', verifyToken, ctrl.crearReserva);
+router.patch('/reservas/:id/estado', verifyToken, ctrl.cambiarEstadoReserva);
+router.delete('/reservas/:id', verifyToken, ctrl.eliminarReserva);
 
 module.exports = router;
-
 

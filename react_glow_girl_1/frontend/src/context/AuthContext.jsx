@@ -1,17 +1,32 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 import { iniciarSesion } from '../api/authService.js';
+import { getAccountRole } from '../hooks/accountRole.js';
 
 const AuthContext = createContext(null);
 
+function esUsuarioValido(usuarioGuardado) {
+  if (!usuarioGuardado || typeof usuarioGuardado !== 'object') return false;
+  const rolNormalizado = getAccountRole(usuarioGuardado);
+  if (!rolNormalizado) return false;
+
+  if (rolNormalizado === 'specialist') {
+    const idTrabajador =
+      usuarioGuardado.id_trab ?? usuarioGuardado.idTrabajador ?? usuarioGuardado.trabajadorId;
+    return Boolean(idTrabajador);
+  }
+
+  return true;
+}
+
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(() => {
-    const guardado = localStorage.getItem('token') && localStorage.getItem('usuario');
-    if (!guardado) return null;
+    const token = localStorage.getItem('token');
+    const rawUsuario = localStorage.getItem('usuario');
+    if (!token || !rawUsuario) return null;
 
     try {
-      const usuarioGuardado = JSON.parse(localStorage.getItem('usuario'));
-      const rol = String(usuarioGuardado?.rol || '').trim().toUpperCase();
-      if (rol === 'ESPECIALISTA' && !usuarioGuardado.id_trab) {
+      const usuarioGuardado = JSON.parse(rawUsuario);
+      if (!esUsuarioValido(usuarioGuardado)) {
         localStorage.removeItem('token');
         localStorage.removeItem('usuario');
         return null;
@@ -26,11 +41,16 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     const respuesta = await iniciarSesion(email, password);
+    const usuarioRecibido = respuesta?.usuario;
+
+    if (!respuesta?.token || !esUsuarioValido(usuarioRecibido)) {
+      throw new Error('La respuesta del servidor no contiene una sesión válida.');
+    }
 
     localStorage.setItem('token', respuesta.token);
-    localStorage.setItem('usuario', JSON.stringify(respuesta.usuario));
-    setUsuario(respuesta.usuario);
-    return respuesta.usuario;
+    localStorage.setItem('usuario', JSON.stringify(usuarioRecibido));
+    setUsuario(usuarioRecibido);
+    return usuarioRecibido;
   }
 
   function logout() {
