@@ -206,7 +206,11 @@ function AdminResourcePage() {
           <table className="table table-hover align-middle mb-0">
             <thead className="table-light">
               <tr>
-                {columns.map((column) => <th key={column}>{column.replaceAll('_', ' ')}</th>)}
+                {columns.map((column) => (
+                  <th key={column}>
+                    {config?.fields?.find((field) => field.name === column)?.label || column.replaceAll('_', ' ')}
+                  </th>
+                ))}
                 <th className="text-end">Acciones</th>
               </tr>
             </thead>
@@ -217,7 +221,14 @@ function AdminResourcePage() {
                 <tr><td colSpan={columns.length + 1} className="text-center text-muted py-4">No hay registros.</td></tr>
               ) : datos.map((row) => (
                 <tr key={row.id}>
-                  {columns.map((column) => <td key={column}>{row[column] ?? '—'}</td>)}
+                  {columns.map((column) => {
+                    const field = config?.fields?.find((item) => item.name === column);
+                    const fieldOptions = field?.optionsFrom ? options[field.optionsFrom] || [] : [];
+                    const option = fieldOptions.find(
+                      (item) => String(item.value) === String(row[column])
+                    );
+                    return <td key={column}>{option?.label ?? row[column] ?? '—'}</td>;
+                  })}
                   <td className="text-end text-nowrap">
                     <button type="button" className="btn btn-sm btn-outline-primary me-2" onClick={() => empezarEdicion(row)}>
                       Editar

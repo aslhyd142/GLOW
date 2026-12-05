@@ -7,8 +7,8 @@ horarios, reservas y sus servicios relacionados usando el esquema `glow_girl`.
 ## Preparar la base de datos
 
 1. Inicia MySQL/MariaDB (por ejemplo desde XAMPP).
-2. Crea la base `glow_girl` e importa `backend/database/glow_girl.sql` dentro de
-   esa base.
+2. Crea la base `glow_girl` e importa `backend/database/glow_girl (1).sql`
+   dentro de esa base.
 3. Copia `backend/.env.example` como `backend/.env` y ajusta usuario, contraseña
    y una clave privada para JWT. El nombre predeterminado de la base ya es
    `glow_girl`.
@@ -39,3 +39,6 @@ El backend expone el login y registro en `/api/auth`, el panel de cliente
 protegido por JWT en `/api/client/dashboard` y las operaciones administrativas
 en `/api/admin`. Las cuentas usan `cuenta_acceso` y su vínculo con `cliente`;
 el panel de cliente consulta su perfil y reservas desde `glow_girl`.
+Los módulos administrativos trabajan directamente con MariaDB; las opciones de
+las relaciones (por ejemplo, categoría, sede o especialista) se cargan desde
+los registros reales de Glow Girl, no desde datos simulados del navegador.

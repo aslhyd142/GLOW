@@ -18,7 +18,7 @@ function LoginPage() {
   const tipoNormalizado = tipoParametro === 'admin' ? 'propietario' : tipoParametro;
   const tipoInicial = TIPOS_CUENTA.some((tipo) => tipo.id === tipoNormalizado)
     ? tipoNormalizado
-    : 'propietario';
+    : 'cliente';
   const [tipoCuenta, setTipoCuenta] = useState(tipoInicial);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

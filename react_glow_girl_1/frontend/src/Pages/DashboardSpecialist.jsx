@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../api/axiosClient.js';
@@ -9,31 +9,46 @@ function DashboardSpecialist() {
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(true);
 
-  useEffect(() => {
-    let activa = true;
-    api.get('/specialist/dashboard')
-      .then(({ data }) => {
-        if (activa) setDatos(data);
-      })
-      .catch((err) => {
-        if (activa) {
-          setError(err.response?.data?.mensaje || 'No se pudo cargar la agenda del especialista.');
-        }
-      })
-      .finally(() => {
-        if (activa) setCargando(false);
-      });
-    return () => { activa = false; };
+  const cargarAgenda = useCallback(async (signalObj) => {
+    setCargando(true);
+    setError('');
+    try {
+      const { data } = await api.get('/specialist/dashboard');
+      if (!signalObj?.cancelled) {
+        setDatos(data);
+      }
+    } catch (err) {
+      if (!signalObj?.cancelled) {
+        setError(
+          err.response?.data?.mensaje || 'No se pudo cargar la agenda del especialista.'
+        );
+      }
+    } finally {
+      if (!signalObj?.cancelled) {
+        setCargando(false);
+      }
+    }
   }, []);
 
-  const citasHoy = datos?.citas?.filter((cita) => {
-    const fecha = String(cita.fecha).slice(0, 10);
-    const hoy = new Intl.DateTimeFormat('en-CA').format(new Date());
-    return fecha === hoy;
-  }) || [];
-  const citasActivas = datos?.citas?.filter((cita) =>
-    !['Cancelada', 'Cancelado', 'Finalizada', 'Finalizado'].includes(cita.estado)
-  ) || [];
+  useEffect(() => {
+    const signalObj = { cancelled: false };
+    cargarAgenda(signalObj);
+    return () => {
+      signalObj.cancelled = true;
+    };
+  }, [cargarAgenda]);
+
+  const citas = Array.isArray(datos?.citas) ? datos.citas : [];
+  const hoy = new Intl.DateTimeFormat('en-CA').format(new Date());
+
+  const citasHoy = citas.filter((cita) => String(cita.fecha).slice(0, 10) === hoy);
+  const citasActivas = citas.filter(
+    (cita) => !['Cancelada', 'Cancelado', 'Finalizada', 'Finalizado'].includes(cita.estado)
+  );
+  const proximaCita = citasActivas[0];
+  const serviciosRealizadosMes = citas.filter((cita) =>
+    ['Finalizada', 'Finalizado'].includes(cita.estado)
+  ).length;
 
   return (
     <section className="gg-dashboard-page gg-role-dashboard">
@@ -43,6 +58,15 @@ function DashboardSpecialist() {
           <h1>Hola, {usuario?.nombre || 'especialista'}</h1>
           <p>Tu agenda y disponibilidad, en un solo lugar.</p>
         </div>
+        <button
+          type="button"
+          className="gg-refresh-button"
+          onClick={() => cargarAgenda()}
+          disabled={cargando}
+        >
+          <i className={`bi bi-arrow-clockwise${cargando ? ' gg-spin' : ''}`} aria-hidden="true" />
+          <span>Actualizar</span>
+        </button>
       </div>
 
       {error && <div className="alert alert-danger gg-alert" role="alert">{error}</div>}
@@ -62,10 +86,10 @@ function DashboardSpecialist() {
             <span className="gg-metric-icon violet"><i className="bi bi-clock" aria-hidden="true" /></span>
           </div>
           <strong className="gg-metric-value">
-            {cargando ? '—' : citasActivas[0]?.horaInicio?.slice(0, 5) || 'Sin citas'}
+            {cargando ? '—' : proximaCita?.horaInicio?.slice(0, 5) || 'Sin citas'}
           </strong>
           <span className="gg-metric-caption">
-            {citasActivas[0]?.servicio || 'No hay atenciones pendientes'}
+            {proximaCita?.servicio || 'No hay atenciones pendientes'}
           </span>
         </article>
         <article className="gg-metric-card">
@@ -73,11 +97,7 @@ function DashboardSpecialist() {
             <span className="gg-metric-title">Servicios realizados este mes</span>
             <span className="gg-metric-icon peach"><i className="bi bi-stars" aria-hidden="true" /></span>
           </div>
-          <strong className="gg-metric-value">
-            {cargando ? '—' : datos?.citas?.filter((cita) =>
-              ['Finalizada', 'Finalizado'].includes(cita.estado)
-            ).length || 0}
-          </strong>
+          <strong className="gg-metric-value">{cargando ? '—' : serviciosRealizadosMes}</strong>
           <span className="gg-metric-caption">Servicios finalizados registrados</span>
         </article>
       </div>

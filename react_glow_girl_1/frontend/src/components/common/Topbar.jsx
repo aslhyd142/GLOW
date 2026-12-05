@@ -1,17 +1,21 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getAccountRole } from '../../hooks/accountRole.js';
+
+const ETIQUETAS_ROL = {
+  manager: 'Salon Manager',
+  specialist: 'Especialista en Belleza',
+  client: 'Cliente',
+};
 
 function Topbar({ onMenuClick, menuOpen }) {
   const { usuario, logout } = useAuth();
   const navigate = useNavigate();
+
   const nombre = usuario?.nombre || usuario?.email || 'Administradora';
-  const inicial = nombre.trim().charAt(0).toUpperCase();
-  const rol = String(usuario?.rol || '').toLowerCase();
-  const etiquetaRol = ['admin', 'administrador', 'salon_manager', 'salon manager'].includes(rol)
-    ? 'Salon Manager'
-    : rol === 'especialista'
-      ? 'Especialista en Belleza'
-      : 'Cliente';
+  const inicial = nombre.trim().charAt(0).toUpperCase() || 'G';
+  const rolNormalizado = getAccountRole(usuario);
+  const etiquetaRol = ETIQUETAS_ROL[rolNormalizado] || 'Cliente';
 
   function cerrarSesion() {
     logout();

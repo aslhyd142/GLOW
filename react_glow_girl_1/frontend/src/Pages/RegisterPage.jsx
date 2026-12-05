@@ -75,7 +75,7 @@ function RegisterPage() {
             <h1 id="gg-register-title">Cuenta creada</h1>
             <p>Tu cuenta de cliente quedó registrada en Glow Girl.</p>
             <p className="gg-register-note">Ya puedes iniciar sesión para acceder a tu espacio de cliente.</p>
-            <Link className="gg-login-submit gg-success-link" to="/">Volver al inicio</Link>
+            <Link className="gg-login-submit gg-success-link" to="/login?tipo=cliente">Iniciar sesión</Link>
           </div>
         ) : (
           <>
