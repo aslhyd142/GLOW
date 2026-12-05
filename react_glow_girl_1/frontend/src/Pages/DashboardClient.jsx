@@ -62,6 +62,10 @@ function DashboardClient() {
   const reservas = dashboard?.reservas || [];
   const citasProximas = reservas.filter((reserva) => Number(reserva.esProxima) === 1);
   const visitasRealizadas = reservas.filter((reserva) => Number(reserva.realizada) === 1);
+  const siguienteCita = citasProximas[0] || reservas.find(
+    (r) => !['Cancelada', 'Cancelado', 'Finalizada', 'Finalizado'].includes(r.estado)
+  );
+
   const resumen = {
     total: reservas.length,
     proximas: citasProximas.length,
@@ -85,6 +89,20 @@ function DashboardClient() {
 
       {error && <div className="alert alert-danger gg-alert" role="alert">{error}</div>}
 
+      {!cargando && siguienteCita && (
+        <div className="alert alert-info d-flex align-items-center gap-3 gg-alert" role="status">
+          <i className="bi bi-bell-fill fs-5" aria-hidden="true" />
+          <div>
+            <strong>Recordatorio de cita:</strong> tienes agendado{' '}
+            <strong>{siguienteCita.servicio || 'tu servicio'}</strong> el{' '}
+            <strong>{mostrarFecha(siguienteCita.fecha)}</strong> a las{' '}
+            <strong>{String(siguienteCita.horaInicio || '').slice(0, 5) || 'hora por confirmar'}</strong>
+            {siguienteCita.sede ? ` en ${siguienteCita.sede}` : ''}
+            {siguienteCita.especialista ? ` con ${siguienteCita.especialista}` : ''}.
+          </div>
+        </div>
+      )}
+
       <div className="gg-metrics-grid gg-role-metrics">
         {tarjetas.map(({ campo, titulo, icono, tono }) => (
           <article className="gg-metric-card" key={campo}>
@@ -101,33 +119,6 @@ function DashboardClient() {
           </article>
         ))}
       </div>
-
-      <section className="gg-panel">
-        <div className="gg-panel-heading">
-          <div className="gg-panel-title">
-            <span className="gg-panel-title-icon"><i className="bi bi-person-vcard" aria-hidden="true" /></span>
-            <div>
-              <h2>Mi perfil</h2>
-              <p>Datos vinculados a tu cuenta de Glow Girl</p>
-            </div>
-          </div>
-        </div>
-        {cargando ? (
-          <div className="gg-empty-state">Cargando tu perfil...</div>
-        ) : cliente ? (
-          <div className="row g-3 p-4">
-            <div className="col-md-6"><strong>Nombre:</strong> {cliente.nombres} {cliente.apellidos}</div>
-            <div className="col-md-6"><strong>Correo:</strong> {cliente.correo}</div>
-            <div className="col-md-6"><strong>Documento:</strong> {cliente.tipoDocumento} {cliente.documento}</div>
-            <div className="col-md-6"><strong>Teléfono:</strong> {cliente.telefono}</div>
-          </div>
-        ) : (
-          <div className="gg-empty-state">
-            <strong>No hay un perfil de cliente vinculado</strong>
-            <span>La cuenta debe estar relacionada con un registro de la tabla cliente.</span>
-          </div>
-        )}
-      </section>
 
       <section className="gg-panel">
         <div className="gg-panel-heading">
@@ -167,8 +158,36 @@ function DashboardClient() {
           </div>
         )}
       </section>
+
+      <section className="gg-panel">
+        <div className="gg-panel-heading">
+          <div className="gg-panel-title">
+            <span className="gg-panel-title-icon"><i className="bi bi-person-vcard" aria-hidden="true" /></span>
+            <div>
+              <h2>Mi perfil</h2>
+              <p>Datos vinculados a tu cuenta de Glow Girl</p>
+            </div>
+          </div>
+        </div>
+        {cargando ? (
+          <div className="gg-empty-state">Cargando tu perfil...</div>
+        ) : cliente ? (
+          <div className="row g-3 p-4">
+            <div className="col-md-6"><strong>Nombre:</strong> {cliente.nombres} {cliente.apellidos}</div>
+            <div className="col-md-6"><strong>Correo:</strong> {cliente.correo}</div>
+            <div className="col-md-6"><strong>Documento:</strong> {cliente.tipoDocumento} {cliente.documento}</div>
+            <div className="col-md-6"><strong>Teléfono:</strong> {cliente.telefono}</div>
+          </div>
+        ) : (
+          <div className="gg-empty-state">
+            <strong>No hay un perfil de cliente vinculado</strong>
+            <span>La cuenta debe estar relacionada con un registro de la tabla cliente.</span>
+          </div>
+        )}
+      </section>
     </section>
   );
 }
 
 export default DashboardClient;
+
