@@ -17,6 +17,27 @@ const TITULOS = {
   reserva_servicios: 'Detalle de reservas',
 };
 
+const RECURSOS_CON_ESTADO = ['salones', 'trabajadores', 'horarios', 'reservas'];
+
+function esEstadoActivo(valorActual) {
+  return ['activa', 'activo', 'disponible', 'confirmada'].includes(
+    String(valorActual || '').trim().toLowerCase()
+  );
+}
+
+function obtenerSiguienteEstado(valorActual) {
+  const actual = String(valorActual || '').trim().toLowerCase();
+  if (actual === 'activa') return 'Inactiva';
+  if (actual === 'inactiva') return 'Activa';
+  if (actual === 'activo') return 'Inactivo';
+  if (actual === 'inactivo') return 'Activo';
+  if (actual === 'disponible') return 'No disponible';
+  if (actual === 'no disponible') return 'Disponible';
+  if (actual === 'pendiente') return 'Confirmada';
+  if (actual === 'confirmada') return 'Cancelada';
+  return 'Activo';
+}
+
 function AdminResourcePage() {
   const { resource } = useParams();
   const [datos, setDatos] = useState([]);
@@ -30,21 +51,27 @@ function AdminResourcePage() {
 
   const titulo = TITULOS[resource];
   const columns = config?.columns || [];
+  const soportaEstado = RECURSOS_CON_ESTADO.includes(resource);
 
   const consultar = useCallback(async () => {
-      const [dataResponse, metaResponse] = await Promise.all([
-        api.get(`/admin/${resource}`),
-        api.get('/admin/resources'),
-      ]);
-      return {
-        datos: dataResponse.data,
-        config: metaResponse.data.resources[resource] || null,
-        options: metaResponse.data.options || {},
-      };
+    const [dataResponse, metaResponse] = await Promise.all([
+      api.get(`/admin/${resource}`),
+      api.get('/admin/resources'),
+    ]);
+    return {
+      datos: Array.isArray(dataResponse.data) ? dataResponse.data : [],
+      config: metaResponse.data?.resources?.[resource] || null,
+      options: metaResponse.data?.options || {},
+    };
   }, [resource]);
 
   useEffect(() => {
     let activa = true;
+    setCargando(true);
+    setError('');
+    setEditando(null);
+    setRegistro({});
+
     consultar()
       .then(({ datos: nuevosDatos, config: nuevaConfig, options: nuevasOptions }) => {
         if (!activa) return;
@@ -53,13 +80,17 @@ function AdminResourcePage() {
         setOptions(nuevasOptions);
       })
       .catch((err) => {
-        if (activa) setError(err.response?.data?.mensaje || 'No se pudieron cargar los registros.');
+        if (activa) {
+          setError(err.response?.data?.mensaje || 'No se pudieron cargar los registros.');
+        }
       })
       .finally(() => {
         if (activa) setCargando(false);
       });
 
-    return () => { activa = false; };
+    return () => {
+      activa = false;
+    };
   }, [consultar]);
 
   async function cargar() {
@@ -79,14 +110,22 @@ function AdminResourcePage() {
 
   function empezarEdicion(row) {
     const values = {};
-    config.fields.forEach((field) => {
+    (config?.fields || []).forEach((field) => {
       let value = row[field.name] ?? '';
       if (field.type === 'datetime-local') value = String(value).replace(' ', 'T').slice(0, 16);
       if (field.type === 'time') value = String(value).slice(0, 5);
+      if (field.type === 'date') value = String(value).slice(0, 10);
       values[field.name] = value;
     });
     setEditando(row.id);
     setRegistro(values);
+    setError('');
+  }
+
+  function cancelarEdicion() {
+    setEditando(null);
+    setRegistro({});
+    setError('');
   }
 
   async function guardar(event) {
@@ -106,6 +145,23 @@ function AdminResourcePage() {
       setError(err.response?.data?.mensaje || 'No se pudo guardar el registro.');
     } finally {
       setGuardando(false);
+    }
+  }
+
+  async function cambiarEstado(row) {
+    const activoActual = esEstadoActivo(row.estado);
+    const accionTexto = activoActual ? 'desactivar' : 'activar';
+    if (!window.confirm(`¿Seguro que quieres ${accionTexto} el registro #${row.id}?`)) return;
+
+    const nuevoEstado = obtenerSiguienteEstado(row.estado);
+    setError('');
+    try {
+      await api.patch(`/admin/${resource}/${encodeURIComponent(row.id)}/estado`, {
+        estado: nuevoEstado,
+      });
+      await cargar();
+    } catch (err) {
+      setError(err.response?.data?.mensaje || 'No se pudo cambiar el estado del registro.');
     }
   }
 
@@ -133,6 +189,7 @@ function AdminResourcePage() {
           <p>Administra la información de {titulo.toLowerCase()} en Glow Girl.</p>
         </div>
       </div>
+
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       {config && (
@@ -142,14 +199,14 @@ function AdminResourcePage() {
           </div>
           <div className="card-body gg-resource-card-body">
             <div className="row g-3">
-              {config.fields.map((field) => {
+              {(config.fields || []).map((field) => {
                 const fieldOptions = field.optionsFrom
                   ? options[field.optionsFrom] || []
-                  : (field.options || []).map((option) => (
+                  : (field.options || []).map((option) =>
                     typeof option === 'string'
                       ? { value: option, label: option }
                       : option
-                  ));
+                  );
                 const isSelect = Boolean(field.optionsFrom || field.options?.length);
                 return (
                   <div className="col-md-6 col-xl-4" key={field.name}>
@@ -191,7 +248,7 @@ function AdminResourcePage() {
               <button
                 type="button"
                 className="btn btn-outline-secondary"
-                onClick={() => { setEditando(null); setRegistro({}); }}
+                onClick={cancelarEdicion}
               >
                 Cancelar edición
               </button>
@@ -219,26 +276,46 @@ function AdminResourcePage() {
                 <tr><td colSpan={columns.length + 1} className="text-center py-4">Cargando...</td></tr>
               ) : datos.length === 0 ? (
                 <tr><td colSpan={columns.length + 1} className="text-center text-muted py-4">No hay registros.</td></tr>
-              ) : datos.map((row) => (
-                <tr key={row.id}>
-                  {columns.map((column) => {
-                    const field = config?.fields?.find((item) => item.name === column);
-                    const fieldOptions = field?.optionsFrom ? options[field.optionsFrom] || [] : [];
-                    const option = fieldOptions.find(
-                      (item) => String(item.value) === String(row[column])
-                    );
-                    return <td key={column}>{option?.label ?? row[column] ?? '—'}</td>;
-                  })}
-                  <td className="text-end text-nowrap">
-                    <button type="button" className="btn btn-sm btn-outline-primary me-2" onClick={() => empezarEdicion(row)}>
-                      Editar
-                    </button>
-                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => eliminar(row)}>
-                      Eliminar
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              ) : datos.map((row) => {
+                const estaActivo = esEstadoActivo(row.estado);
+                return (
+                  <tr key={row.id}>
+                    {columns.map((column) => {
+                      const field = config?.fields?.find((item) => item.name === column);
+                      const fieldOptions = field?.optionsFrom ? options[field.optionsFrom] || [] : [];
+                      const option = fieldOptions.find(
+                        (item) => String(item.value) === String(row[column])
+                      );
+                      return <td key={column}>{option?.label ?? row[column] ?? '—'}</td>;
+                    })}
+                    <td className="text-end text-nowrap">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-primary me-2"
+                        onClick={() => empezarEdicion(row)}
+                      >
+                        Editar
+                      </button>
+                      {soportaEstado && 'estado' in row && (
+                        <button
+                          type="button"
+                          className={`btn btn-sm me-2 ${estaActivo ? 'btn-outline-warning' : 'btn-outline-success'}`}
+                          onClick={() => cambiarEstado(row)}
+                        >
+                          {estaActivo ? 'Desactivar' : 'Activar'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger"
+                        onClick={() => eliminar(row)}
+                      >
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

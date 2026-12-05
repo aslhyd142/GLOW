@@ -33,7 +33,7 @@ function LoginPage() {
 
     setEnviando(true);
     try {
-      const usuario = await login(email, password);
+      const usuario = await login(email.trim(), password);
       const rolEsperado = {
         propietario: 'manager',
         especialista: 'specialist',

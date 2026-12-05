@@ -1,7 +1,24 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 require('dotenv').config();
+
+function normalizarTipoDocumento(tipo) {
+  const valor = String(tipo || 'CC').trim().toUpperCase();
+  if (valor === 'PASAPORTE' || valor === 'PASS') return 'PASS';
+  if (['CC', 'TI', 'CE'].includes(valor)) return valor;
+  return 'CC';
+}
+
+function cumplePoliticaPassword(password) {
+  return (
+    typeof password === 'string' &&
+    password.length >= 8 &&
+    /[A-Z]/.test(password) &&
+    /[0-9]/.test(password)
+  );
+}
 
 // ============================================================
 // 1. AUTENTICACION Y PERFIL (LOGIN, REGISTRO, PERFIL)
@@ -16,9 +33,15 @@ async function login(req, res) {
       return res.status(400).json({ mensaje: 'El correo y la contraseña son obligatorios' });
     }
 
+    const identificador = String(email).trim();
+
     const [filas] = await pool.query(
-      'SELECT id, nombre, email, password, rol, estado, id_cliente, id_trab FROM usuarios WHERE email = ? LIMIT 1',
-      [String(email).trim().toLowerCase()]
+      `SELECT id_usuario, nombre_usuario, email, password_hash, salt, rol,
+              activo, bloqueado, intentos_fallidos, id_cliente, id_trab
+       FROM usuarios
+       WHERE LOWER(email) = LOWER(?) OR nombre_usuario = ?
+       LIMIT 1`,
+      [identificador, identificador]
     );
 
     if (filas.length === 0) {
@@ -27,20 +50,57 @@ async function login(req, res) {
 
     const usuario = filas[0];
 
-    if (usuario.estado === 0) {
+    if (!usuario.activo) {
       return res.status(403).json({
         mensaje: 'Este usuario está desactivado. Contacte al administrador',
       });
     }
 
-    const passwordCorrecta = await bcrypt.compare(password, usuario.password);
-    if (!passwordCorrecta) {
-      return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' });
+    if (usuario.bloqueado) {
+      return res.status(403).json({
+        mensaje: 'Usuario bloqueado. Contacte al administrador',
+      });
+    }
+
+    const esBcrypt =
+      typeof usuario.password_hash === 'string' &&
+      (usuario.password_hash.startsWith('$2a$') || usuario.password_hash.startsWith('$2b$'));
+
+    if (esBcrypt) {
+      const passwordCorrecta = await bcrypt.compare(password, usuario.password_hash);
+      if (!passwordCorrecta) {
+        const nuevosIntentos = Number(usuario.intentos_fallidos || 0) + 1;
+        const bloquear = nuevosIntentos >= 3 ? 1 : 0;
+        await pool.query(
+          'UPDATE usuarios SET intentos_fallidos = ?, bloqueado = ? WHERE id_usuario = ?',
+          [nuevosIntentos, bloquear, usuario.id_usuario]
+        );
+        return res.status(401).json({
+          mensaje: bloquear
+            ? 'Usuario bloqueado. Contacte al administrador'
+            : 'Correo o contraseña incorrectos',
+        });
+      }
+
+      await pool.query(
+        'UPDATE usuarios SET intentos_fallidos = 0, ultimo_acceso = NOW() WHERE id_usuario = ?',
+        [usuario.id_usuario]
+      );
+    } else {
+      await pool.query('CALL sp_login(?, ?, @resultado)', [usuario.nombre_usuario, password]);
+      const [[{ resultado }]] = await pool.query('SELECT @resultado AS resultado');
+
+      if (resultado !== 'Acceso concedido') {
+        return res.status(401).json({
+          mensaje: resultado || 'Correo o contraseña incorrectos',
+        });
+      }
     }
 
     const token = jwt.sign(
       {
-        id: usuario.id,
+        id: usuario.id_usuario,
+        nombre: usuario.nombre_usuario,
         email: usuario.email,
         rol: usuario.rol,
         id_cliente: usuario.id_cliente,
@@ -53,8 +113,8 @@ async function login(req, res) {
     return res.json({
       token,
       usuario: {
-        id: usuario.id,
-        nombre: usuario.nombre,
+        id: usuario.id_usuario,
+        nombre: usuario.nombre_usuario,
         email: usuario.email,
         rol: usuario.rol,
         id_cliente: usuario.id_cliente,
@@ -77,9 +137,15 @@ async function register(req, res) {
       return res.status(400).json({ mensaje: 'Nombre, correo y contraseña son obligatorios' });
     }
 
+    if (!cumplePoliticaPassword(password)) {
+      return res.status(400).json({
+        mensaje: 'La contraseña debe tener minimo 8 caracteres, una mayuscula y un numero',
+      });
+    }
+
     const correoLimpio = String(email).trim().toLowerCase();
     const [existe] = await pool.query(
-      'SELECT id FROM usuarios WHERE email = ? LIMIT 1',
+      'SELECT id_usuario FROM usuarios WHERE LOWER(email) = ? LIMIT 1',
       [correoLimpio]
     );
     if (existe.length > 0) {
@@ -96,22 +162,33 @@ async function register(req, res) {
           String(documento).trim(),
           String(telefono).trim(),
           correoLimpio,
-          tipoDocumento || 'CC',
+          normalizarTipoDocumento(tipoDocumento),
         ]
       );
       idCliente = resCliente.insertId;
     }
 
-    const hash = await bcrypt.hash(password, 10);
-    await pool.query(
-      'INSERT INTO usuarios (nombre, email, password, rol, estado, id_cliente) VALUES (?, ?, ?, ?, 1, ?)',
-      [`${String(nombreBase).trim()} ${String(apellidos || '').trim()}`.trim(), correoLimpio, hash, 'CLIENTE', idCliente]
-    );
+    const baseUsuario = `${String(nombreBase).trim()}_${String(apellidos || '').trim()}`
+      .replace(/[^a-zA-Z0-9._]/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '')
+      .slice(0, 35) || 'cliente';
+    const nombreUsuario = `${baseUsuario}_${crypto.randomInt(100, 999)}`;
+
+    await pool.query('CALL sp_registrar_usuario(?, ?, ?, ?, ?)', [
+      nombreUsuario,
+      correoLimpio,
+      password,
+      'CLIENTE',
+      idCliente,
+    ]);
 
     return res.status(201).json({ mensaje: 'Cuenta creada exitosamente' });
   } catch (error) {
     console.error('Error en register:', error);
-    return res.status(500).json({ mensaje: 'Error al registrar usuario' });
+    return res.status(error.sqlState === '45000' ? 400 : 500).json({
+      mensaje: error.sqlMessage || 'Error al registrar usuario',
+    });
   }
 }
 
@@ -127,7 +204,10 @@ async function perfil(req, res) {
 async function listarUsuarios(req, res) {
   try {
     const [filas] = await pool.query(
-      'SELECT id, nombre, email, rol, estado, id_cliente, id_trab FROM usuarios ORDER BY id DESC'
+      `SELECT id_usuario AS id, nombre_usuario AS nombre, email, rol,
+              activo, bloqueado, intentos_fallidos, ultimo_acceso, id_cliente, id_trab
+       FROM usuarios
+       ORDER BY id_usuario DESC`
     );
     return res.json(filas);
   } catch (error) {
@@ -143,11 +223,27 @@ async function crearUsuario(req, res) {
       return res.status(400).json({ mensaje: 'Todos los campos son obligatorios' });
     }
 
-    const hash = await bcrypt.hash(password, 10);
-    await pool.query(
-      'INSERT INTO usuarios (nombre, email, password, rol, estado, id_cliente, id_trab) VALUES (?, ?, ?, ?, 1, ?, ?)',
-      [nombre.trim(), String(email).trim().toLowerCase(), hash, rol, id_cliente || null, id_trab || null]
-    );
+    if (!cumplePoliticaPassword(password)) {
+      return res.status(400).json({
+        mensaje: 'La contraseña debe tener minimo 8 caracteres, una mayuscula y un numero',
+      });
+    }
+
+    await pool.query('CALL sp_registrar_usuario(?, ?, ?, ?, ?)', [
+      String(nombre).trim(),
+      String(email).trim().toLowerCase(),
+      password,
+      rol,
+      id_cliente || null,
+    ]);
+
+    if (id_trab) {
+      await pool.query('UPDATE usuarios SET id_trab = ? WHERE nombre_usuario = ?', [
+        id_trab,
+        String(nombre).trim(),
+      ]);
+    }
+
     return res.status(201).json({ mensaje: 'Usuario creado correctamente' });
   } catch (error) {
     console.error('Error al crear usuario:', error);
@@ -158,33 +254,62 @@ async function crearUsuario(req, res) {
 async function actualizarUsuario(req, res) {
   try {
     const { id } = req.params;
-    const { nombre, email, rol, estado, password } = req.body;
+    const { nombre, email, rol, activo, estado, bloqueado, password } = req.body;
+    const activoFinal = activo !== undefined ? Number(Boolean(activo)) : estado !== undefined ? Number(Boolean(estado)) : 1;
+    const bloqueadoFinal = bloqueado !== undefined ? Number(Boolean(bloqueado)) : 0;
 
     if (password && password.trim() !== '') {
-      const hash = await bcrypt.hash(password, 10);
+      if (!cumplePoliticaPassword(password)) {
+        return res.status(400).json({
+          mensaje: 'La contraseña debe tener minimo 8 caracteres, una mayuscula y un numero',
+        });
+      }
+      const nuevoSalt = crypto.randomBytes(16).toString('hex');
+      const nuevoHash = crypto
+        .createHash('sha256')
+        .update(`${nuevoSalt}${password}`)
+        .digest('hex');
+
       await pool.query(
-        'UPDATE usuarios SET nombre = ?, email = ?, rol = ?, estado = ?, password = ? WHERE id = ?',
-        [nombre, String(email).trim().toLowerCase(), rol, estado ?? 1, hash, id]
+        `UPDATE usuarios
+         SET nombre_usuario = ?, email = ?, rol = ?, activo = ?, bloqueado = ?,
+             intentos_fallidos = 0, salt = ?, password_hash = ?
+         WHERE id_usuario = ?`,
+        [
+          nombre,
+          String(email).trim().toLowerCase(),
+          rol,
+          activoFinal,
+          bloqueadoFinal,
+          nuevoSalt,
+          nuevoHash,
+          id,
+        ]
       );
     } else {
       await pool.query(
-        'UPDATE usuarios SET nombre = ?, email = ?, rol = ?, estado = ? WHERE id = ?',
-        [nombre, String(email).trim().toLowerCase(), rol, estado ?? 1, id]
+        `UPDATE usuarios
+         SET nombre_usuario = ?, email = ?, rol = ?, activo = ?, bloqueado = ?,
+             intentos_fallidos = CASE WHEN ? = 0 THEN 0 ELSE intentos_fallidos END
+         WHERE id_usuario = ?`,
+        [nombre, String(email).trim().toLowerCase(), rol, activoFinal, bloqueadoFinal, bloqueadoFinal, id]
       );
     }
+
     return res.json({ mensaje: 'Usuario actualizado' });
   } catch (error) {
     console.error('Error al actualizar usuario:', error);
-    return res.status(400).json({ mensaje: 'No se pudo actualizar el usuario' });
+    return res.status(400).json({ mensaje: error.sqlMessage || 'No se pudo actualizar el usuario' });
   }
 }
 
 async function cambiarEstadoUsuario(req, res) {
   try {
     const { id } = req.params;
-    const { estado } = req.body; // 1 o 0
-    await pool.query('UPDATE usuarios SET estado = ? WHERE id = ?', [estado, id]);
-    return res.json({ mensaje: estado === 1 ? 'Usuario activado' : 'Usuario desactivado' });
+    const valor = req.body.activo !== undefined ? req.body.activo : req.body.estado;
+    const activoFinal = Number(Boolean(valor));
+    await pool.query('UPDATE usuarios SET activo = ? WHERE id_usuario = ?', [activoFinal, id]);
+    return res.json({ mensaje: activoFinal === 1 ? 'Usuario activado' : 'Usuario desactivado' });
   } catch (error) {
     console.error('Error al cambiar estado de usuario:', error);
     return res.status(500).json({ mensaje: 'Error al cambiar estado' });
@@ -193,7 +318,7 @@ async function cambiarEstadoUsuario(req, res) {
 
 async function eliminarUsuario(req, res) {
   try {
-    await pool.query('DELETE FROM usuarios WHERE id = ?', [req.params.id]);
+    await pool.query('DELETE FROM usuarios WHERE id_usuario = ?', [req.params.id]);
     return res.json({ mensaje: 'Usuario eliminado' });
   } catch (error) {
     console.error('Error al eliminar usuario:', error);
@@ -227,7 +352,7 @@ async function resumenDashboard(req, res) {
 
 async function listarCategorias(req, res) {
   try {
-    const [filas] = await pool.query('SELECT id_categ AS id, categoria FROM Categoria ORDER BY id_categ DESC');
+    const [filas] = await pool.query('SELECT id_categ AS id, categoria FROM Categoria ORDER BY id_categ ASC');
     return res.json(filas);
   } catch (error) {
     return res.status(500).json({ mensaje: 'Error al listar categorías' });
@@ -449,7 +574,9 @@ async function eliminarEspecialista(req, res) {
 
 async function listarHorarios(req, res) {
   try {
-    const [filas] = await pool.query('SELECT id_hor AS id, fecha, hora_ini, hora_fin, estado FROM Horario ORDER BY fecha DESC, hora_ini ASC');
+    const [filas] = await pool.query(
+      'SELECT id_hor AS id, fecha, hora_ini, hora_fin, estado FROM Horario ORDER BY fecha DESC, hora_ini ASC'
+    );
     return res.json(filas);
   } catch (error) {
     return res.status(500).json({ mensaje: 'Error al listar horarios' });
