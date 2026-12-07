@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 05-12-2026 a las 23:50:16
+-- Tiempo de generación: 07-12-2026 a las 02:23:56
 -- Versión del servidor: 10.11.16-MariaDB
 -- Versión de PHP: 8.5.12
 
@@ -190,7 +190,8 @@ INSERT INTO `cliente` (`id_cliente`, `nom_clien`, `ape_clie`, `numdoc`, `tlf`, `
 (2, 'Carlos', 'Perez Diaz', '1002002002', '3002223344', 'carlos@correo.com', 'CC'),
 (3, 'Luisa', 'Martinez Rios', '1003003003', '3023334455', 'luisa@correo.com', 'CC'),
 (4, 'Juan David', 'Restrepo', '1004004004', '3034445566', 'juan@correo.com', 'TI'),
-(5, 'Valentina', 'Herrera', '1005005005', '3045556677', 'val@correo.com', 'CE');
+(5, 'Valentina', 'Herrera', '1005005005', '3045556677', 'val@correo.com', 'CE'),
+(6, 'maria', 'cardenas', '1023653874', '3219856325', 'maria@gmail.com', 'CC');
 
 -- --------------------------------------------------------
 
@@ -263,7 +264,8 @@ INSERT INTO `horario` (`id_hor`, `fecha`, `hora_ini`, `hora_fin`, `estado`) VALU
 (2, '2026-12-11', '14:30:00', '15:30:00', 'Disponible'),
 (3, '2026-12-12', '09:00:00', '10:30:00', 'Disponible'),
 (4, '2026-12-13', '16:00:00', '19:00:00', 'Disponible'),
-(5, '2026-12-14', '08:00:00', '09:15:00', 'Disponible');
+(5, '2026-12-14', '08:00:00', '09:15:00', 'Disponible'),
+(6, '2026-12-10', '12:00:00', '13:00:00', 'Disponible');
 
 -- --------------------------------------------------------
 
@@ -310,7 +312,8 @@ INSERT INTO `reserva` (`id_reserva`, `id_cliente`, `id_sede`, `Valor_total`, `fe
 (1, 1, 1, 50000.00, '2026-12-10', 'Finalizada'),
 (2, 2, 2, 35000.00, '2026-12-11', 'Confirmada'),
 (3, 3, 3, 90000.00, '2026-12-12', 'Pendiente'),
-(4, 4, 1, 250000.00, '2026-12-13', 'Cancelada');
+(4, 4, 1, 250000.00, '2026-12-13', 'Cancelada'),
+(5, 6, 1, 80000.00, '2026-12-10', 'Pendiente');
 
 -- --------------------------------------------------------
 
@@ -335,7 +338,8 @@ INSERT INTO `reserva_servicio` (`id_reserva_servicio`, `id_servicio`, `id_trab`,
 (1, 1, 1, 1, 1, 50000.00),
 (2, 3, 3, 2, 2, 35000.00),
 (3, 5, 4, 3, 3, 90000.00),
-(4, 2, 1, 4, 4, 250000.00);
+(4, 2, 1, 4, 4, 250000.00),
+(5, 7, 2, 5, 6, 80000.00);
 
 -- --------------------------------------------------------
 
@@ -470,19 +474,19 @@ CREATE TABLE `usuarios` (
 --
 
 INSERT INTO `usuarios` (`id_usuario`, `id_cliente`, `id_trab`, `nombre_usuario`, `email`, `password_hash`, `salt`, `rol`, `activo`, `intentos_fallidos`, `bloqueado`, `ultimo_acceso`, `fecha_creacion`) VALUES
-(1, NULL, NULL, 'Julieth_Quevedo', 'juliethquevedo@correo.com', 'df2add3815f7b7e3e6f5af8d3186661cd0d0d5ff034b98736c94affbecd02051', '615f9d7eb2b3420cf20e5f4a6d52bfcd', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(2, NULL, NULL, 'Aslhy_Diaz', 'aslhydiaz@correo.com', '671fa84aa695df0cb74e80fb8ed4e37f71fa0707b8a98ecce57e8901a1e757c5', 'f96019eecf4564373f5a8d1f81ab6b1d', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(3, NULL, 1, 'camila.rojas', 'camila.rojas@correo.com', 'ae1e2bd4988236f86ce5c47db240a663efe59ea07dbe0aeb0c63a58c66741c94', '4ee6ba85a63fcb9033eebefb04348ded', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(4, NULL, 2, 'andrea.perez', 'andrea.perez@correo.com', '061baaafa0cca079c45122bf4f11f1776366133609ab3e8c77f6046b6ef01b07', '211f694642e8807d50e51a27dfad1002', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(5, NULL, 3, 'julian.mejia', 'julian.mejia@correo.com', '3d3af690e6a7d9813caa4bfc599581734ad2456bc080452c5235c322811fa50c', 'c8e5b24e423de96f02d9dc041b1f3f92', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(6, NULL, 4, 'sofia.castillo', 'sofia.castillo@correo.com', '5896198ba781ebf958f3ed5fc27bb4c0d766691e44a0b9ecce5c07afd2221210', '88ada25c1bf388352f6d4f6a3d7e3962', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(7, NULL, 5, 'marcela.henao', 'marcela.henao@correo.com', '4306a7b04beb5f5f77d3850e23c280dac4f8c48d65c4ee8f8fc360649dcaca45', 'baec8f2bdaa0935bb29cb1329e15b171', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(8, NULL, 6, 'diana.torres', 'diana.torres@correo.com', '4b6b1c15985bf4e7af323b3ae4bbab95dcb99e479c717ff498b5a02a70caa56f', '003e160e96edaa291d99255e2afb7764', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(9, 1, NULL, 'ana.gomez', 'ana@correo.com', 'c541fe8ab277d3c760621d3f409576b38a3ccd81dcfd9b3fa68f39a0d6b6e455', '4aa4aee514907f01f5368a739abe9194', 'CLIENTE', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(10, 2, NULL, 'carlos.perez', 'carlos@correo.com', '85e1266e277792fc42d7efcb39343f140fe11b0c2757c104ab825c3aa7bd4e6a', '98c467b3da155d4176a769a5b9dff93f', 'CLIENTE', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(11, 3, NULL, 'luisa.martinez', 'luisa@correo.com', '9ee4b22ec5bc63424afac8c022f93d8f7c385a5036294814e566cab008411aa4', 'b7ff84c0ba925041e6adb5814edf108a', 'CLIENTE', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(12, 4, NULL, 'juan.restrepo', 'juan@correo.com', '95bfa1edfa034586b8dfbc205e39827bda3f112483780df89ea61125264459a2', 'f46a68e6e037e90c1bb414635bca3966', 'CLIENTE', 1, 0, 0, NULL, '2026-12-05 17:46:54'),
-(13, 5, NULL, 'valentina.herrera', 'val@correo.com', '86f48f93a9460d662daf8890dc7c55116e4d48642d548338077303b80c4cda78', 'fdb954e7164fe9a606bc35326552f5d5', 'CLIENTE', 1, 0, 0, NULL, '2026-12-05 17:46:54');
+(1, NULL, NULL, 'Julieth_Quevedo', 'juliethquevedo@correo.com', '78d967481fe0f8cfeb1e1d875254de336a4c3b14d7abe56520c26e731e58a57d', 'cd070aea54a8479ea3808e913dbf7470', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(2, NULL, NULL, 'Aslhy_Diaz', 'aslhydiaz@correo.com', '035500ab6578a0eae9d09246cdaa0f1e376aa887afd110332bd17481e6b1d779', '9e08c01f42ca8a03d3efa3a144db8346', 'SALON_MANAGER', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(3, NULL, 1, 'camila.rojas', 'camila.rojas@correo.com', '069e951f0bc7444b1baa7ef5c8d0d7c21d82adb0c517e288141525eeb713ad34', '565f6eba35221d30150f9b29c0e14adf', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(4, NULL, 2, 'andrea.perez', 'andrea.perez@correo.com', 'fc43e6b997154681e0ba02f4a4984f80490c8ce3c37066a75d84e727bd7df2df', '7544989f87f5632291c56bd35ad1f369', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(5, NULL, 3, 'julian.mejia', 'julian.mejia@correo.com', '228fa4b476c199aa89f520acf14ab18dcbaa2fa2b5d846ace7e58d7f22398e7b', 'e4988f15bda21a56fee6ae1a8b50f225', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(6, NULL, 4, 'sofia.castillo', 'sofia.castillo@correo.com', 'd02bf8141819f583f24e26f884f57cbca4fe180f0d060eaa63c1f26c531b4587', '5348d154856cb195aad836a768a9ebee', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(7, NULL, 5, 'marcela.henao', 'marcela.henao@correo.com', 'fd2e07560e1c61dc4c14f5a3a99e9d84e5b6c1016f25ccfd5eac60e9bd4a09df', 'e0508682050b848eecbb60b19a98216e', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(8, NULL, 6, 'diana.torres', 'diana.torres@correo.com', '77f473a4d36d2bf85fa2ddff903a5951d58779875b30d461097c498f662a7fb7', '2f673e90a229bcf13c5e76baa9b9feec', 'ESPECIALISTA', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(9, 1, NULL, 'ana.gomez', 'ana@correo.com', '5f7c155557c7dfaf4e06dfaf573ada5c4e4b4aecd229e193eae0e999930b043c', '7aaa4a4e947727503711bc57cdb2fc23', 'CLIENTE', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(10, 2, NULL, 'carlos.perez', 'carlos@correo.com', '94980a63867cc1aab4f94ba9ab5d4482a9ab341224208446774fe5f84fc875ec', '09bade67424dd788c8dccbdbbb456e5f', 'CLIENTE', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(11, 3, NULL, 'luisa.martinez', 'luisa@correo.com', '0b139313505176edb4233ea1ff6112bfaaaa554c849b1aa965c2343d4934d6ec', '46e72adfff6ba7cddecd785ab2254759', 'CLIENTE', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(12, 4, NULL, 'juan.restrepo', 'juan@correo.com', '1305fe463abe4aadf2aa2cb29ee5d35641e28cbb025cf8a42d2277c84a3db23b', '08815bb4c3415b4af3f9679ff82db9e9', 'CLIENTE', 1, 0, 0, NULL, '2026-12-06 20:22:03'),
+(13, 5, NULL, 'valentina.herrera', 'val@correo.com', 'cb23c85b7799bc57d5cb441d44e3277fc75127bbd154601038cae30f858cf61b', '9019c01792808ed4108a642b75533a4c', 'CLIENTE', 1, 0, 0, NULL, '2026-12-06 20:22:03');
 
 --
 -- Disparadores `usuarios`
@@ -669,7 +673,7 @@ ALTER TABLE `fotosser`
 -- AUTO_INCREMENT de la tabla `horario`
 --
 ALTER TABLE `horario`
-  MODIFY `id_hor` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id_hor` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `peluqueria`
