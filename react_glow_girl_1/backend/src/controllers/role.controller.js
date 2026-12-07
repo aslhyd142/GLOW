@@ -11,15 +11,25 @@ function formatearHora12(hora24) {
 }
 
 function generarFranjasSede(horaApertura, horaCierre) {
-  const inicioHora = Math.max(0, Math.min(23, Number(String(horaApertura || '08:00:00').split(':')[0]) || 8));
-  const finHora = Math.max(inicioHora + 1, Math.min(23, Number(String(horaCierre || '19:00:00').split(':')[0]) || 19));
+  const [iniH, iniM] = String(horaApertura || '08:00:00').split(':').map(Number);
+  const [finH, finM] = String(horaCierre || '19:00:00').split(':').map(Number);
+
+  const inicioMin = (iniH || 8) * 60 + (iniM || 0);
+  const finMin = (finH || 19) * 60 + (finM || 0);
+  const intervalo = 60;
   const franjas = [];
 
-  for (let h = inicioHora; h < finHora; h++) {
-    const ini24 = `${String(h).padStart(2, '0')}:00:00`;
-    const fin24 = `${String(h + 1).padStart(2, '0')}:00:00`;
+  for (let actual = inicioMin, idx = 1; actual + intervalo <= finMin; actual += intervalo, idx++) {
+    const hIni = Math.floor(actual / 60);
+    const mIni = actual % 60;
+    const hFin = Math.floor((actual + intervalo) / 60);
+    const mFin = (actual + intervalo) % 60;
+
+    const ini24 = `${String(hIni).padStart(2, '0')}:${String(mIni).padStart(2, '0')}:00`;
+    const fin24 = `${String(hFin).padStart(2, '0')}:${String(mFin).padStart(2, '0')}:00`;
+
     franjas.push({
-      id_slot: `slot_${String(h).padStart(2, '0')}`,
+      id_slot: `slot_${idx}`,
       hora_ini: ini24,
       hora_fin: fin24,
       etiqueta: `${formatearHora12(ini24)} - ${formatearHora12(fin24)}`,
@@ -355,5 +365,4 @@ module.exports = {
   specialistDashboard,
   specialistOptions,
 };
-
 
