@@ -7,17 +7,46 @@ import fotoMaquillaje from '../assets/176739.png';
 import fotoManicure from '../assets/176734.png';
 
 const SALONES = [
-  { id: 1, departamento: 'antioquia', municipio: 'Medellín', nombre: 'Studio Elite Poblado', direccion: 'Cra. 43A # 10-21' },
-  { id: 2, departamento: 'antioquia', municipio: 'Envigado', nombre: 'Salón Envigado Glow', direccion: 'Calle 37 Sur # 43-12' },
-  { id: 3, departamento: 'antioquia', municipio: 'Bello', nombre: 'Bello Estilo', direccion: 'Cra. 50 # 52-18' },
-  { id: 4, departamento: 'bogota', municipio: 'Bogotá', nombre: 'Luxury Hair Norte', direccion: 'Calle 93 # 15-42' },
-  { id: 5, departamento: 'bogota', municipio: 'Bogotá', nombre: 'Glow Girl Chapinero', direccion: 'Cra. 13 # 63-24' },
-  { id: 6, departamento: 'cundinamarca', municipio: 'Soacha', nombre: 'Soacha Beauty', direccion: 'Calle 13 # 7-40' },
-  { id: 7, departamento: 'cundinamarca', municipio: 'Chía', nombre: 'Chía Estética', direccion: 'Cra. 11 # 12-30' },
-  { id: 8, departamento: 'cundinamarca', municipio: 'Zipaquirá', nombre: 'Zipaquirá Studio', direccion: 'Cra. 8 # 5-19' },
-  { id: 9, departamento: 'valle', municipio: 'Cali', nombre: 'Sensación Cali Centro', direccion: 'Calle 5 # 38-10' },
-  { id: 10, departamento: 'valle', municipio: 'Palmira', nombre: 'Palmira Glow', direccion: 'Cra. 28 # 30-15' },
-  { id: 11, departamento: 'valle', municipio: 'Jamundí', nombre: 'Jamundí Belleza', direccion: 'Calle 10 # 11-08' },
+  {
+    id: 1,
+    departamento: 'bogota',
+    municipio: 'Bogota',
+    nombre: 'Luxury Hair Norte',
+    direccion: 'Calle 93 # 15-42',
+    horario: '08:00:00 - 20:00:00',
+  },
+  {
+    id: 2,
+    departamento: 'antioquia',
+    municipio: 'Medellin',
+    nombre: 'Studio Elite Poblado',
+    direccion: 'Cra. 43A # 10-21',
+    horario: '09:00:00 - 19:00:00',
+  },
+  {
+    id: 3,
+    departamento: 'valle',
+    municipio: 'Cali',
+    nombre: 'Sensacion Cali Centro',
+    direccion: 'Calle 5 # 38-10',
+    horario: '08:30:00 - 19:30:00',
+  },
+  {
+    id: 4,
+    departamento: 'atlantico',
+    municipio: 'Barranquilla',
+    nombre: 'Caribe Lash Norte',
+    direccion: 'Calle 72 # 54-21',
+    horario: '09:00:00 - 18:00:00',
+  },
+  {
+    id: 5,
+    departamento: 'risaralda',
+    municipio: 'Pereira',
+    nombre: 'Encanto Estetica Centro',
+    direccion: 'Cra. 7 # 22-14',
+    horario: '08:00:00 - 19:00:00',
+  },
 ];
 
 function HomePage({ children }) {
@@ -44,7 +73,7 @@ function HomePage({ children }) {
     setMensaje(
       filtrados.length > 0
         ? `Salones encontrados: ${filtrados.length}`
-        : 'No hay salones para esa selección.'
+        : 'No hay salones registrados para esa selección.'
     );
   }
 
@@ -89,10 +118,11 @@ function HomePage({ children }) {
                     }}
                   >
                     <option value="">Selecciona departamento</option>
-                    <option value="antioquia">Antioquia</option>
                     <option value="bogota">Bogotá D.C.</option>
-                    <option value="cundinamarca">Cundinamarca</option>
+                    <option value="antioquia">Antioquia</option>
                     <option value="valle">Valle del Cauca</option>
+                    <option value="atlantico">Atlántico</option>
+                    <option value="risaralda">Risaralda</option>
                   </select>
                   <select
                     aria-label="Municipio"
@@ -101,15 +131,17 @@ function HomePage({ children }) {
                     disabled={!departamento}
                   >
                     <option value="">Selecciona municipio</option>
-                    {(departamento === 'antioquia'
-                      ? ['Medellín', 'Envigado', 'Bello']
-                      : departamento === 'bogota'
-                        ? ['Bogotá']
-                        : departamento === 'cundinamarca'
-                          ? ['Soacha', 'Chía', 'Zipaquirá']
-                          : departamento === 'valle'
-                            ? ['Cali', 'Palmira', 'Jamundí']
-                            : []
+                    {(departamento === 'bogota'
+                      ? ['Bogota']
+                      : departamento === 'antioquia'
+                        ? ['Medellin']
+                        : departamento === 'valle'
+                          ? ['Cali']
+                          : departamento === 'atlantico'
+                            ? ['Barranquilla']
+                            : departamento === 'risaralda'
+                              ? ['Pereira']
+                              : []
                     ).map((ciudad) => <option key={ciudad} value={ciudad}>{ciudad}</option>)}
                   </select>
                 </div>
@@ -123,7 +155,7 @@ function HomePage({ children }) {
                   <div className="gg-search-results">
                     {resultados.map((salon) => (
                       <div key={salon.id} className="gg-salon-item">
-                        <strong>{salon.nombre}</strong> — {salon.municipio} ({salon.direccion})
+                        <strong>{salon.nombre}</strong> — {salon.municipio} ({salon.direccion}) · {salon.horario}
                       </div>
                     ))}
                   </div>
